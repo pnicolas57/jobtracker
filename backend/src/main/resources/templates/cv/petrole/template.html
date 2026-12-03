@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<!--
+  Template "petrole" : Bleu pétrole, dates en pastilles, Open Sans.
+  Mise en page commune à toutes les variantes (reproduction de CV_Pierre_NICOLAS_2.pdf) ; seul style.css change.
+  Contrat : variable ${cv} (voir CvView.java). Ressources du dossier référencées par leur simple nom.
+  Une page A4 : les blocs marqués data-fit ont une hauteur fixe ; le script en bas de page réduit
+  leur variable CSS --k (taille du texte) tant que le contenu déborde, puis passe window.cvReady à true.
+-->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'CV ' + ${cv.fullName}">CV</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="sheet">
+
+    <header class="header" data-fit>
+        <div class="identity">
+            <h1 class="name" th:text="${cv.fullName}">Prénom NOM</h1>
+            <ul class="contact">
+                <li th:if="${cv.email}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>
+                    <span th:text="${cv.email}">email</span>
+                </li>
+                <li th:if="${cv.phone}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h3l1.5 4-2 1.3a11 11 0 0 0 6.1 6.1l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/></svg>
+                    <span th:text="${cv.phone}">téléphone</span>
+                </li>
+                <li th:if="${cv.availability}">
+                    <svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a6.5 6.5 0 0 0-6.5 6.5c0 4.9 6.5 12.5 6.5 12.5s6.5-7.6 6.5-12.5A6.5 6.5 0 0 0 12 2.5z"/><circle cx="12" cy="9" r="2.3"/></svg>
+                    <span th:text="${cv.availability}">disponibilité</span>
+                </li>
+            </ul>
+        </div>
+        <div class="pitch">
+            <h2 class="headline" th:text="${cv.headline}">TITRE</h2>
+            <p class="summary" th:utext="${cv.summaryHtml}">Accroche</p>
+        </div>
+    </header>
+
+    <aside class="sidebar" data-fit>
+        <div class="photo" th:if="${cv.photoDataUri}">
+            <img th:src="${cv.photoDataUri}" alt="Photo">
+        </div>
+
+        <section class="skill-block" th:each="category : ${cv.skillCategories}">
+            <h3 th:text="${category.name}">Catégorie</h3>
+            <ul>
+                <li th:each="skill : ${category.skills}" th:text="${skill}">Compétence</li>
+            </ul>
+        </section>
+
+        <section class="skill-block" th:if="${not #lists.isEmpty(cv.languages)}">
+            <h3>Langues</h3>
+            <ul>
+                <li th:each="language : ${cv.languages}" th:text="${language.label}">Langue (niveau)</li>
+            </ul>
+        </section>
+    </aside>
+
+    <section class="main" data-fit>
+        <h2 class="section-title">Expériences professionnelles</h2>
+
+        <article class="card" th:each="exp : ${cv.experiences}">
+            <div class="card-head">
+                <div class="dates">
+                    <span th:text="${exp.startLabel}">01/2020</span>
+                    <span th:text="${exp.endLabel}">12/2024</span>
+                </div>
+                <div class="titles">
+                    <h3 class="title" th:text="${exp.jobTitle} + ' - ' + ${exp.company}">POSTE - ENTREPRISE</h3>
+                    <p class="subtitle" th:text="${exp.subtitle}">Lieu - Équipe</p>
+                </div>
+            </div>
+            <ul class="items">
+                <li th:each="item : ${exp.itemsHtml}" th:utext="${item}">Réalisation</li>
+            </ul>
+        </article>
+
+        <h2 class="section-title" th:if="${not #lists.isEmpty(cv.educations)}">Formation &amp; certifications</h2>
+
+        <article class="card education" th:each="edu : ${cv.educations}">
+            <div class="card-head">
+                <div class="dates" th:text="${edu.dateLabel}">2005</div>
+                <div class="titles">
+                    <h3 class="title"
+                        th:text="${edu.institution != null} ? ${edu.title} + ' - ' + ${edu.institution} : ${edu.title}">DIPLÔME</h3>
+                    <p class="subtitle" th:if="${edu.description}" th:text="${edu.description}">Description</p>
+                </div>
+            </div>
+        </article>
+    </section>
+
+</main>
+
+<script>
+    // Ajustement sur une page : réduit --k (1 → 0,6) dans chaque bloc data-fit tant qu'il déborde.
+    (function () {
+        function fit(block) {
+            var k = 1;
+            block.style.setProperty('--k', k);
+            while (block.scrollHeight > block.clientHeight + 1 && k > 0.6) {
+                k = Math.round((k - 0.01) * 100) / 100;
+                block.style.setProperty('--k', k);
+            }
+            block.setAttribute('data-k', k);
+        }
+
+        function run() {
+            try {
+                document.querySelectorAll('[data-fit]').forEach(fit);
+            } finally {
+                window.cvReady = true; // attendu par Gotenberg (waitForExpression)
+            }
+        }
+
+        window.addEventListener('load', function () {
+            var fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+            fontsReady.then(run, run);
+        });
+    })();
+</script>
+</body>
+</html>

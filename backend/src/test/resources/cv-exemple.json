@@ -1,0 +1,50 @@
+```json
+{
+  "schemaVersion": 1,
+  "person": {
+    "firstName": " Pierre ",
+    "lastName": "NICOLAS",
+    "email": "pierre.exemple@example.org",
+    "phone": "06 00 00 00 00",
+    "city": "Paris"
+  },
+  "profile": {
+    "language": "FR",
+    "headline": "TECH LEAD / EXPERT JAVA SENIOR",
+    "summary": "**20 ans** d'expérience en développement Java.",
+    "availability": "Disponible immédiatement"
+  },
+  "skillCategories": [
+    { "name": "Technologies Core", "skills": ["Java 21", "Spring Boot", "  "] },
+    { "name": "Outils", "skills": ["Git"], "visible": false }
+  ],
+  "languages": [ { "name": "Anglais", "level": "courant", "cefr": "b2" } ],
+  "experiences": [
+    {
+      "jobTitle": "TECH LEAD JAVA",
+      "company": "SOCIÉTÉ EXEMPLE",
+      "location": "Val de Fontenay",
+      "teamName": "Services Banque en Ligne",
+      "teamSize": 12,
+      "context": "Banque de détail",
+      "start": "2020-10",
+      "end": null,
+      "items": [
+        { "text": "**Migration technique :** Java 8 → Java 17" },
+        { "text": "Réalisation masquée", "visible": false }
+      ]
+    },
+    {
+      "jobTitle": "DÉVELOPPEUR JAVA",
+      "company": "ÉDITEUR",
+      "start": "2015-01",
+      "end": "2020-09",
+      "items": []
+    }
+  ],
+  "educations": [
+    { "type": "DIPLOMA", "title": "DIPLÔME D'INGÉNIEUR", "institution": "ÉCOLE", "date": "2005" },
+    { "type": "CERTIFICATION", "title": "CERTIFICATION", "date": "2023-06" }
+  ]
+}
+```

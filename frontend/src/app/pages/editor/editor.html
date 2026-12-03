@@ -1,0 +1,369 @@
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (doc) {
+  <div class="actions">
+    <button mat-flat-button (click)="save(false)" [disabled]="saving() || !dirty()">
+      <mat-icon>save</mat-icon> Enregistrer
+    </button>
+    <button mat-stroked-button (click)="save(true)" [disabled]="saving()"
+            matTooltip="Enregistre puis fige le contenu dans une nouvelle version">
+      <mat-icon>bookmark_add</mat-icon> Enregistrer + version
+    </button>
+    <button mat-button (click)="cancel()" [disabled]="saving() || !dirty()">
+      <mat-icon>undo</mat-icon> Annuler les modifications
+    </button>
+    @if (dirty()) { <span class="dirty">● Modifications non enregistrées</span> }
+    <span class="grow"></span>
+    <a mat-button [href]="exportUrl()" matTooltip="Contenu enregistré au format cv.json">
+      <mat-icon>download</mat-icon> cv.json
+    </a>
+  </div>
+
+  <div class="layout">
+    <!-- ============================================================ FORMULAIRE -->
+    <section class="form">
+      @if (errors().length) {
+        <ul class="error-list">
+          @for (e of errors(); track $index) { <li>{{ e }}</li> }
+        </ul>
+      }
+
+      <mat-accordion multi>
+        <!-- ------------------------------------------------ Identité -->
+        <mat-expansion-panel expanded>
+          <mat-expansion-panel-header>
+            <mat-panel-title>Identité et photo</mat-panel-title>
+            <mat-panel-description>{{ doc.person.firstName }} {{ doc.person.lastName }}</mat-panel-description>
+          </mat-expansion-panel-header>
+
+          <div class="identity">
+            <div class="photo">
+              @if (photoUrl(); as url) {
+                <img [src]="url" alt="Photo" (error)="photoUrl.set(null)">
+              } @else {
+                <div class="no-photo"><mat-icon>person</mat-icon></div>
+              }
+              <input #photoInput type="file" accept="image/jpeg,image/png,image/webp" hidden
+                     (change)="uploadPhoto(photoInput)">
+              <div class="row">
+                <button mat-stroked-button (click)="photoInput.click()">{{ photoUrl() ? 'Changer' : 'Ajouter' }}</button>
+                @if (photoUrl()) {
+                  <button mat-icon-button (click)="deletePhoto()" matTooltip="Supprimer la photo">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                }
+              </div>
+            </div>
+            <div class="fields">
+              <div class="two">
+                <mat-form-field>
+                  <mat-label>Prénom</mat-label>
+                  <input matInput [(ngModel)]="doc.person.firstName" (ngModelChange)="changed()" required>
+                </mat-form-field>
+                <mat-form-field>
+                  <mat-label>Nom</mat-label>
+                  <input matInput [(ngModel)]="doc.person.lastName" (ngModelChange)="changed()" required>
+                </mat-form-field>
+              </div>
+              <div class="two">
+                <mat-form-field>
+                  <mat-label>Email</mat-label>
+                  <input matInput type="email" [(ngModel)]="doc.person.email" (ngModelChange)="changed()">
+                </mat-form-field>
+                <mat-form-field>
+                  <mat-label>Téléphone</mat-label>
+                  <input matInput [(ngModel)]="doc.person.phone" (ngModelChange)="changed()">
+                </mat-form-field>
+              </div>
+              <mat-form-field>
+                <mat-label>Ville</mat-label>
+                <input matInput [(ngModel)]="doc.person.city" (ngModelChange)="changed()">
+              </mat-form-field>
+              <div class="three">
+                <mat-form-field>
+                  <mat-label>LinkedIn</mat-label>
+                  <input matInput [(ngModel)]="doc.person.linkedinUrl" (ngModelChange)="changed()">
+                </mat-form-field>
+                <mat-form-field>
+                  <mat-label>GitHub</mat-label>
+                  <input matInput [(ngModel)]="doc.person.githubUrl" (ngModelChange)="changed()">
+                </mat-form-field>
+                <mat-form-field>
+                  <mat-label>Site web</mat-label>
+                  <input matInput [(ngModel)]="doc.person.websiteUrl" (ngModelChange)="changed()">
+                </mat-form-field>
+              </div>
+              <p class="muted small">LinkedIn, GitHub et site sont conservés mais pas encore affichés par les templates.</p>
+            </div>
+          </div>
+        </mat-expansion-panel>
+
+        <!-- ------------------------------------------------ Profil -->
+        <mat-expansion-panel expanded>
+          <mat-expansion-panel-header>
+            <mat-panel-title>Titre et accroche</mat-panel-title>
+            <mat-panel-description>{{ doc.profile.headline }}</mat-panel-description>
+          </mat-expansion-panel-header>
+          <mat-form-field class="full">
+            <mat-label>Titre du CV</mat-label>
+            <input matInput [(ngModel)]="doc.profile.headline" (ngModelChange)="changed()" required maxlength="200">
+          </mat-form-field>
+          <mat-form-field class="full">
+            <mat-label>Accroche</mat-label>
+            <textarea matInput rows="5" [(ngModel)]="doc.profile.summary" (ngModelChange)="changed()"></textarea>
+            <mat-hint>**texte** = gras</mat-hint>
+          </mat-form-field>
+          <mat-form-field class="full">
+            <mat-label>Disponibilité</mat-label>
+            <input matInput [(ngModel)]="doc.profile.availability" (ngModelChange)="changed()"
+                   placeholder="Disponible immédiatement">
+          </mat-form-field>
+        </mat-expansion-panel>
+
+        <!-- ------------------------------------------------ Compétences -->
+        <mat-expansion-panel>
+          <mat-expansion-panel-header>
+            <mat-panel-title>Compétences</mat-panel-title>
+            <mat-panel-description>{{ doc.skillCategories.length }} catégorie(s)</mat-panel-description>
+          </mat-expansion-panel-header>
+
+          <div cdkDropList (cdkDropListDropped)="drop(doc.skillCategories, $event)">
+            @for (cat of doc.skillCategories; track cat; let i = $index) {
+              <div class="block" cdkDrag [class.hidden-item]="!cat.visible">
+                <div class="block-head">
+                  <mat-icon cdkDragHandle class="handle" matTooltip="Glisser pour déplacer">drag_indicator</mat-icon>
+                  <mat-form-field class="grow" subscriptSizing="dynamic">
+                    <mat-label>Catégorie</mat-label>
+                    <input matInput [(ngModel)]="cat.name" (ngModelChange)="changed()">
+                  </mat-form-field>
+                  <mat-checkbox [(ngModel)]="cat.visible" (ngModelChange)="changed()">Visible</mat-checkbox>
+                  <button mat-icon-button (click)="remove(doc.skillCategories, i, 'cette catégorie')"
+                          matTooltip="Supprimer"><mat-icon>delete</mat-icon></button>
+                </div>
+                <mat-form-field class="full" subscriptSizing="dynamic">
+                  <mat-chip-grid #grid aria-label="Compétences" cdkDropList cdkDropListOrientation="mixed"
+                                 (cdkDropListDropped)="dropSkill(cat, $event)">
+                    @for (skill of cat.skills; track $index; let j = $index) {
+                      <mat-chip-row cdkDrag (removed)="removeSkill(cat, j)">
+                        {{ skill }}
+                        <button matChipRemove [attr.aria-label]="'Retirer ' + skill"><mat-icon>cancel</mat-icon></button>
+                      </mat-chip-row>
+                    }
+                    <input placeholder="Ajouter (Entrée ou virgule)" [matChipInputFor]="grid"
+                           [matChipInputSeparatorKeyCodes]="separatorKeys" (matChipInputTokenEnd)="addSkill(cat, $event)">
+                  </mat-chip-grid>
+                </mat-form-field>
+              </div>
+            }
+          </div>
+          <button mat-stroked-button (click)="addCategory()"><mat-icon>add</mat-icon> Catégorie</button>
+        </mat-expansion-panel>
+
+        <!-- ------------------------------------------------ Langues -->
+        <mat-expansion-panel>
+          <mat-expansion-panel-header>
+            <mat-panel-title>Langues</mat-panel-title>
+            <mat-panel-description>{{ doc.languages.length }} langue(s)</mat-panel-description>
+          </mat-expansion-panel-header>
+          @for (lang of doc.languages; track lang; let i = $index) {
+            <div class="row lang" [class.hidden-item]="!lang.visible">
+              <mat-form-field subscriptSizing="dynamic">
+                <mat-label>Langue</mat-label>
+                <input matInput [(ngModel)]="lang.name" (ngModelChange)="changed()">
+              </mat-form-field>
+              <mat-form-field subscriptSizing="dynamic">
+                <mat-label>Niveau</mat-label>
+                <input matInput [(ngModel)]="lang.level" (ngModelChange)="changed()" placeholder="courant">
+              </mat-form-field>
+              <mat-form-field subscriptSizing="dynamic" class="cefr">
+                <mat-label>CECRL</mat-label>
+                <mat-select [(ngModel)]="lang.cefr" (ngModelChange)="changed()">
+                  <mat-option [value]="null">—</mat-option>
+                  @for (c of ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']; track c) { <mat-option [value]="c">{{ c }}</mat-option> }
+                </mat-select>
+              </mat-form-field>
+              <mat-checkbox [(ngModel)]="lang.visible" (ngModelChange)="changed()">Visible</mat-checkbox>
+              <button mat-icon-button (click)="move(doc.languages, i, -1)" [disabled]="i === 0"><mat-icon>arrow_upward</mat-icon></button>
+              <button mat-icon-button (click)="remove(doc.languages, i, 'cette langue')"><mat-icon>delete</mat-icon></button>
+            </div>
+          }
+          <button mat-stroked-button (click)="addLanguage()"><mat-icon>add</mat-icon> Langue</button>
+        </mat-expansion-panel>
+
+        <!-- ------------------------------------------------ Expériences -->
+        <mat-expansion-panel expanded>
+          <mat-expansion-panel-header>
+            <mat-panel-title>Expériences</mat-panel-title>
+            <mat-panel-description>{{ doc.experiences.length }} expérience(s)</mat-panel-description>
+          </mat-expansion-panel-header>
+          <button mat-stroked-button (click)="addExperience()" class="add-top"><mat-icon>add</mat-icon> Expérience (en tête)</button>
+
+          @for (exp of doc.experiences; track exp; let i = $index) {
+            <mat-expansion-panel class="sub" [class.hidden-item]="!exp.visible">
+              <mat-expansion-panel-header>
+                <mat-panel-title>{{ exp.jobTitle }} — {{ exp.company }}</mat-panel-title>
+                <mat-panel-description>{{ period(exp) }}{{ exp.visible ? '' : ' · masquée' }}</mat-panel-description>
+              </mat-expansion-panel-header>
+
+              <div class="row tools">
+                <mat-checkbox [(ngModel)]="exp.visible" (ngModelChange)="changed()">Visible dans le CV</mat-checkbox>
+                <span class="grow"></span>
+                <button mat-icon-button (click)="move(doc.experiences, i, -1)" [disabled]="i === 0" matTooltip="Monter">
+                  <mat-icon>arrow_upward</mat-icon></button>
+                <button mat-icon-button (click)="move(doc.experiences, i, 1)" [disabled]="i === doc.experiences.length - 1"
+                        matTooltip="Descendre"><mat-icon>arrow_downward</mat-icon></button>
+                <button mat-icon-button (click)="remove(doc.experiences, i, 'cette expérience')" matTooltip="Supprimer">
+                  <mat-icon>delete</mat-icon></button>
+              </div>
+              <div class="two">
+                <mat-form-field>
+                  <mat-label>Poste</mat-label>
+                  <input matInput [(ngModel)]="exp.jobTitle" (ngModelChange)="changed()" required>
+                </mat-form-field>
+                <mat-form-field>
+                  <mat-label>Entreprise</mat-label>
+                  <input matInput [(ngModel)]="exp.company" (ngModelChange)="changed()" required>
+                </mat-form-field>
+              </div>
+              <div class="three">
+                <mat-form-field>
+                  <mat-label>Début</mat-label>
+                  <input matInput type="month" [(ngModel)]="exp.start" (ngModelChange)="changed()" required>
+                </mat-form-field>
+                @if (exp.end) {
+                  <mat-form-field>
+                    <mat-label>Fin</mat-label>
+                    <input matInput type="month" [(ngModel)]="exp.end" (ngModelChange)="changed()">
+                  </mat-form-field>
+                } @else {
+                  <div class="current">Aujourd'hui</div>
+                }
+                <mat-checkbox [ngModel]="!exp.end" (ngModelChange)="setCurrentJob(exp, $event)">Poste actuel</mat-checkbox>
+              </div>
+              <div class="three">
+                <mat-form-field>
+                  <mat-label>Lieu</mat-label>
+                  <input matInput [(ngModel)]="exp.location" (ngModelChange)="changed()">
+                </mat-form-field>
+                <mat-form-field>
+                  <mat-label>Équipe</mat-label>
+                  <input matInput [(ngModel)]="exp.teamName" (ngModelChange)="changed()">
+                </mat-form-field>
+                <mat-form-field>
+                  <mat-label>Taille de l'équipe</mat-label>
+                  <input matInput type="number" min="1" [ngModel]="exp.teamSize" (ngModelChange)="setTeamSize(exp, $event)">
+                </mat-form-field>
+              </div>
+              <div class="two">
+                <mat-form-field>
+                  <mat-label>Contexte</mat-label>
+                  <input matInput [(ngModel)]="exp.context" (ngModelChange)="changed()" placeholder="Éditeur logiciel financier">
+                </mat-form-field>
+                <mat-form-field>
+                  <mat-label>Contrat</mat-label>
+                  <mat-select [(ngModel)]="exp.contractType" (ngModelChange)="changed()">
+                    <mat-option [value]="null">—</mat-option>
+                    @for (c of contractTypes; track c.value) { <mat-option [value]="c.value">{{ c.label }}</mat-option> }
+                  </mat-select>
+                </mat-form-field>
+              </div>
+
+              <h4>Réalisations <span class="muted small">(**texte** = gras ; glisser ⠿ pour réordonner)</span></h4>
+              <div cdkDropList (cdkDropListDropped)="drop(exp.items, $event)">
+                @for (item of exp.items; track item; let j = $index) {
+                  <div class="item" cdkDrag [class.hidden-item]="!item.visible">
+                    <mat-icon cdkDragHandle class="handle">drag_indicator</mat-icon>
+                    <mat-form-field class="grow" subscriptSizing="dynamic">
+                      <textarea matInput rows="2" [(ngModel)]="item.text" (ngModelChange)="changed()"
+                                cdkTextareaAutosize></textarea>
+                    </mat-form-field>
+                    <mat-checkbox [(ngModel)]="item.visible" (ngModelChange)="changed()" matTooltip="Visible dans le CV"></mat-checkbox>
+                    <button mat-icon-button (click)="remove(exp.items, j, 'cette puce')"><mat-icon>delete</mat-icon></button>
+                  </div>
+                }
+              </div>
+              <button mat-stroked-button (click)="addItem(exp)"><mat-icon>add</mat-icon> Puce</button>
+            </mat-expansion-panel>
+          }
+        </mat-expansion-panel>
+
+        <!-- ------------------------------------------------ Formations -->
+        <mat-expansion-panel>
+          <mat-expansion-panel-header>
+            <mat-panel-title>Formations et certifications</mat-panel-title>
+            <mat-panel-description>{{ doc.educations.length }} élément(s)</mat-panel-description>
+          </mat-expansion-panel-header>
+          @for (edu of doc.educations; track edu; let i = $index) {
+            <div class="block" [class.hidden-item]="!edu.visible">
+              <div class="row">
+                <mat-form-field subscriptSizing="dynamic">
+                  <mat-label>Type</mat-label>
+                  <mat-select [(ngModel)]="edu.type" (ngModelChange)="changed()">
+                    @for (t of educationTypes; track t.value) { <mat-option [value]="t.value">{{ t.label }}</mat-option> }
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field subscriptSizing="dynamic" class="date">
+                  <mat-label>Date</mat-label>
+                  <input matInput [(ngModel)]="edu.date" (ngModelChange)="changed()" placeholder="2005 ou 2005-06">
+                </mat-form-field>
+                <mat-checkbox [(ngModel)]="edu.visible" (ngModelChange)="changed()">Visible</mat-checkbox>
+                <span class="grow"></span>
+                <button mat-icon-button (click)="move(doc.educations, i, -1)" [disabled]="i === 0"><mat-icon>arrow_upward</mat-icon></button>
+                <button mat-icon-button (click)="move(doc.educations, i, 1)" [disabled]="i === doc.educations.length - 1">
+                  <mat-icon>arrow_downward</mat-icon></button>
+                <button mat-icon-button (click)="remove(doc.educations, i, 'cette formation')"><mat-icon>delete</mat-icon></button>
+              </div>
+              <div class="two">
+                <mat-form-field subscriptSizing="dynamic">
+                  <mat-label>Intitulé</mat-label>
+                  <input matInput [(ngModel)]="edu.title" (ngModelChange)="changed()" required>
+                </mat-form-field>
+                <mat-form-field subscriptSizing="dynamic">
+                  <mat-label>Établissement</mat-label>
+                  <input matInput [(ngModel)]="edu.institution" (ngModelChange)="changed()">
+                </mat-form-field>
+              </div>
+              <mat-form-field class="full" subscriptSizing="dynamic">
+                <mat-label>Description</mat-label>
+                <input matInput [(ngModel)]="edu.description" (ngModelChange)="changed()" maxlength="500">
+              </mat-form-field>
+            </div>
+          }
+          <button mat-stroked-button (click)="addEducation()"><mat-icon>add</mat-icon> Formation</button>
+        </mat-expansion-panel>
+      </mat-accordion>
+    </section>
+
+    <!-- ============================================================ APERÇU -->
+    <aside class="preview">
+      <div class="row preview-tools">
+        <mat-form-field subscriptSizing="dynamic" class="tpl">
+          <mat-label>Template</mat-label>
+          <mat-select [(ngModel)]="template" (ngModelChange)="refreshPreview()">
+            @for (t of templates(); track t.name) {
+              <mat-option [value]="t.name">
+                <span class="swatch" [style.background]="t.color ?? '#999'"></span> {{ t.label }}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-button-toggle-group [(ngModel)]="zoom" hideSingleSelectionIndicator aria-label="Zoom">
+          <mat-button-toggle [value]="0.45">S</mat-button-toggle>
+          <mat-button-toggle [value]="0.6">M</mat-button-toggle>
+          <mat-button-toggle [value]="0.8">L</mat-button-toggle>
+        </mat-button-toggle-group>
+        <button mat-icon-button (click)="print()" matTooltip="Imprimer cet aperçu (brouillon compris)">
+          <mat-icon>print</mat-icon>
+        </button>
+      </div>
+      @if (previewLoading()) { <mat-progress-bar mode="indeterminate" class="preview-bar" /> }
+      <app-cv-preview [html]="previewHtml()" [scale]="zoom" placeholder="Aperçu en cours de chargement…" />
+      <p class="muted small">L'aperçu reflète le brouillon, même non enregistré.</p>
+    </aside>
+  </div>
+} @else {
+  <div class="page">
+    <p>Ce projet n'a pas encore de contenu.</p>
+    <a mat-flat-button routerLink="../import"><mat-icon>upload_file</mat-icon> Importer un CV</a>
+  </div>
+}

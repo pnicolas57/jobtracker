@@ -1,0 +1,33 @@
+# =====================================================================
+# Job Tracker — configuration actuelle
+#   NAS UGREEN DH4300 Plus : l'application (Java + interface)
+#   VM Debian (192.168.1.178) : PostgreSQL et Gotenberg (déjà en place)
+#
+# Démarrage (dans ce dossier, avec le fichier .env rempli) :
+#   docker compose up -d --build
+# =====================================================================
+name: jobtracker-app
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: jobtracker:latest
+    container_name: jobtracker-app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_NAME: ${DB_NAME:-jobtracker}
+      DB_USER: ${DB_USER:-jobtracker}
+      GOTENBERG_URL: ${GOTENBERG_URL}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    mem_limit: 768m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

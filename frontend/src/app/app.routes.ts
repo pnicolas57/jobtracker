@@ -1,0 +1,51 @@
+import { Routes } from '@angular/router';
+import { authGuard, unsavedChangesGuard } from './core/auth.guard';
+
+export const routes: Routes = [
+  {
+    path: 'connexion',
+    title: 'Connexion — Job Tracker',
+    loadComponent: () => import('./pages/login/login').then((m) => m.LoginPage),
+  },
+  {
+    path: '',
+    canActivate: [authGuard],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'projets' },
+      {
+        path: 'projets',
+        title: 'Projets — Job Tracker',
+        loadComponent: () => import('./pages/projects/projects').then((m) => m.ProjectsPage),
+      },
+      {
+        path: 'projets/:id',
+        loadComponent: () => import('./pages/project/project').then((m) => m.ProjectPage),
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'editeur' },
+          {
+            path: 'import',
+            title: 'Import — Job Tracker',
+            loadComponent: () => import('./pages/import/import').then((m) => m.ImportPage),
+          },
+          {
+            path: 'editeur',
+            title: 'Éditeur — Job Tracker',
+            canDeactivate: [unsavedChangesGuard],
+            loadComponent: () => import('./pages/editor/editor').then((m) => m.EditorPage),
+          },
+          {
+            path: 'versions',
+            title: 'Versions — Job Tracker',
+            loadComponent: () => import('./pages/versions/versions').then((m) => m.VersionsPage),
+          },
+          {
+            path: 'generer',
+            title: 'Générer — Job Tracker',
+            loadComponent: () => import('./pages/generate/generate').then((m) => m.GeneratePage),
+          },
+        ],
+      },
+    ],
+  },
+  { path: '**', redirectTo: 'projets' },
+];

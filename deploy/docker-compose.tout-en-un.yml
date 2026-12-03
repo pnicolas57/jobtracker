@@ -1,0 +1,62 @@
+# =====================================================================
+# Job Tracker — tout sur le NAS (variante future)
+#   application + PostgreSQL + Gotenberg dans un seul projet Docker.
+#   Libère complètement la VM de la Freebox.
+#
+# Dans .env : DB_HOST=db et GOTENBERG_URL=http://gotenberg:3000
+#   docker compose -f docker-compose.tout-en-un.yml up -d --build
+# =====================================================================
+name: jobtracker
+
+services:
+  db:
+    image: postgres:16
+    container_name: jobtracker-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-jobtracker}
+      POSTGRES_USER: ${DB_USER:-jobtracker}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      TZ: Europe/Paris
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 512m
+
+  gotenberg:
+    image: gotenberg/gotenberg:9-chromium
+    container_name: jobtracker-gotenberg
+    restart: unless-stopped
+    command:
+      - gotenberg
+      - --chromium-restart-after=10
+      - --api-timeout=60s
+    mem_limit: 1g
+
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: jobtracker:latest
+    container_name: jobtracker-app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      GOTENBERG_URL: http://gotenberg:3000
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      gotenberg:
+        condition: service_started
+    mem_limit: 768m
+
+volumes:
+  db-data:

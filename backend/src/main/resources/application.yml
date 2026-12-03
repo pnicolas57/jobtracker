@@ -1,0 +1,78 @@
+spring:
+  application:
+    name: jobtracker
+
+  # PostgreSQL. Aucun mot de passe ici : variables d'environnement
+  # (IntelliJ : Run > Edit Configurations > Environment variables ; Docker : fichier .env).
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:192.168.1.178}:${DB_PORT:5432}/${DB_NAME:jobtracker}
+    username: ${DB_USER:jobtracker}
+    password: ${DB_PASSWORD}
+    hikari:
+      # Appli mono-utilisateur : peu de connexions suffisent (moins de mémoire côté PostgreSQL)
+      maximum-pool-size: 4
+      minimum-idle: 1
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Le schéma est géré uniquement par Flyway (src/main/resources/db/migration)
+      ddl-auto: none
+    properties:
+      hibernate.jdbc.time_zone: UTC
+
+  flyway:
+    enabled: true
+
+  thymeleaf:
+    # Templates de CV : relus à chaque rendu en développement (voir profil prod plus bas)
+    cache: false
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+
+server:
+  port: ${PORT:8080}
+  servlet:
+    session:
+      timeout: 8h
+      cookie:
+        name: JOBTRACKER_SESSION
+        http-only: true
+        same-site: strict
+        # Mettre à true derrière un proxy HTTPS (variable SESSION_COOKIE_SECURE)
+        secure: ${SESSION_COOKIE_SECURE:false}
+  compression:
+    enabled: true
+    mime-types: text/html,text/css,application/javascript,application/json
+  forward-headers-strategy: native
+
+app:
+  # Compte unique de l'application. Obligatoire : l'application refuse de démarrer sans.
+  security:
+    username: ${APP_USERNAME:}
+    password: ${APP_PASSWORD:}
+  gotenberg:
+    enabled: ${GOTENBERG_ENABLED:true}
+    url: ${GOTENBERG_URL:http://192.168.1.178:3000}
+    connect-timeout: 5s
+    read-timeout: 60s
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    fr.jobtracker: INFO
+
+---
+# Profil « prod » (conteneur Docker) : SPRING_PROFILES_ACTIVE=prod
+spring:
+  config:
+    activate:
+      on-profile: prod
+  thymeleaf:
+    cache: true

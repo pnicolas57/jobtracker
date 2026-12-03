@@ -1,0 +1,74 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, inject, input, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { Router } from '@angular/router';
+import { AuthService } from '../../core/auth.service';
+import { errorMessage } from '../../core/errors';
+
+@Component({
+  selector: 'app-login',
+  imports: [FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule],
+  template: `
+    <div class="center">
+      <mat-card appearance="outlined" class="login">
+        <mat-card-header>
+          <mat-card-title>Job Tracker · CV</mat-card-title>
+          <mat-card-subtitle>Connexion</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <form (ngSubmit)="submit()" class="form">
+            <mat-form-field>
+              <mat-label>Identifiant</mat-label>
+              <input matInput name="username" [(ngModel)]="username" autocomplete="username" required>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Mot de passe</mat-label>
+              <input matInput name="password" type="password" [(ngModel)]="password"
+                     autocomplete="current-password" required>
+            </mat-form-field>
+            @if (error()) {
+              <p class="error-text">{{ error() }}</p>
+            }
+            <button mat-flat-button type="submit" [disabled]="busy() || !username || !password">Se connecter</button>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  `,
+  styles: `
+    .center { min-height: 100vh; display: grid; place-items: center;
+              background: linear-gradient(135deg, var(--grenat) 0%, var(--grenat-2) 100%); }
+    .login { width: 340px; }
+    .form { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; }
+  `,
+})
+export class LoginPage {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
+  /** URL à rouvrir après connexion (paramètre ?retour=). */
+  readonly retour = input<string>();
+
+  username = '';
+  password = '';
+  readonly busy = signal(false);
+  readonly error = signal<string | null>(null);
+
+  submit(): void {
+    this.busy.set(true);
+    this.error.set(null);
+    this.auth.login(this.username, this.password).subscribe({
+      next: () => void this.router.navigateByUrl(this.retour() || '/projets'),
+      error: (err: unknown) => {
+        this.busy.set(false);
+        this.error.set(err instanceof HttpErrorResponse && err.status === 401
+          ? 'Identifiant ou mot de passe incorrect'
+          : errorMessage(err));
+      },
+    });
+  }
+}
