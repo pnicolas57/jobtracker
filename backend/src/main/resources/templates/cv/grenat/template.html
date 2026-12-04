@@ -3,14 +3,24 @@
   Template "grenat" : CV d'origine : en-tête et barre latérale grenat, Montserrat.
   Mise en page commune à toutes les variantes (reproduction de CV_Pierre_NICOLAS_2.pdf) ; seul style.css change.
   Contrat : variable ${cv} (voir CvView.java). Ressources du dossier référencées par leur simple nom.
-  Une page A4 : les blocs marqués data-fit ont une hauteur fixe ; le script en bas de page réduit
-  leur variable CSS --k (taille du texte) tant que le contenu déborde, puis passe window.cvReady à true.
+  Une page A4 si possible, sinon deux : les blocs marqués data-fit ont une hauteur fixe ; le script en bas
+  de page réduit leur variable CSS --k (taille du texte) et, si besoin, crée une seconde feuille.
 -->
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title th:text="'CV ' + ${cv.fullName}">CV</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        /* Commun à tous les templates : seconde page éventuelle (créée par le script de mise en page). */
+        .sheet + .sheet { grid-template-rows: 0 1fr; row-gap: 0; }
+        .sheet + .sheet > .sidebar,
+        .sheet + .sheet > .main { grid-row: 2; }
+        .sheet { break-after: page; }
+        .sheet:last-of-type { break-after: auto; }
+        .cv-cont { padding-top: calc(1.6mm * var(--k)); }
+        @media screen { .sheet + .sheet { margin-top: 8mm; } }
+    </style>
 </head>
 <body>
 <main class="sheet">
@@ -95,22 +105,146 @@
 </main>
 
 <script>
-    // Ajustement sur une page : réduit --k (1 → 0,6) dans chaque bloc data-fit tant qu'il déborde.
+    /*
+     * Mise en page : une page A4 si possible, sinon deux.
+     * 1. Une page : dans chaque bloc data-fit, --k (taille du texte) descend de 1 à MIN_K_ONE_PAGE
+     *    tant que le contenu déborde.
+     * 2. Si un bloc déborde encore, une seconde feuille est créée (barre latérale + colonne principale,
+     *    sans en-tête) : les derniers éléments passent en page 2, une expérience à cheval est coupée
+     *    entre deux puces, puis --k descend (jusqu'à MIN_K) jusqu'à ce que la page 2 tienne.
+     * À la fin : window.cvPages = nombre de pages, window.cvReady = true (attendu par Gotenberg).
+     */
     (function () {
-        function fit(block) {
-            var k = 1;
+        var MIN_K_ONE_PAGE = 0.8; // en dessous, le texte devient trop petit : on passe sur deux pages
+        var MIN_K = 0.6;
+        var MIN_ITEMS_KEPT = 2;   // puces minimum laissées en bas de page 1 quand on coupe un bloc
+
+        function overflows(block) {
+            return block.scrollHeight > block.clientHeight + 1;
+        }
+
+        function setK(block, k) {
             block.style.setProperty('--k', k);
-            while (block.scrollHeight > block.clientHeight + 1 && k > 0.6) {
-                k = Math.round((k - 0.01) * 100) / 100;
-                block.style.setProperty('--k', k);
-            }
             block.setAttribute('data-k', k);
+        }
+
+        function fit(block, minK) {
+            var k = 1;
+            setK(block, k);
+            while (overflows(block) && k > minK) {
+                k = Math.round((k - 0.01) * 100) / 100;
+                setK(block, k);
+            }
+            return !overflows(block);
+        }
+
+        function fitsOnOnePage() {
+            var ok = true;
+            document.querySelectorAll('[data-fit]').forEach(function (block) {
+                if (!fit(block, MIN_K_ONE_PAGE)) {
+                    ok = false;
+                }
+            });
+            return ok;
+        }
+
+        /* Coupe le premier bloc de dst (expérience, catégorie) : ses premières puces remontent en bas de src. */
+        function splitFirst(src, dst) {
+            var block = dst.firstElementChild;
+            var list = block && block.querySelector('ul');
+            if (!list || list.children.length <= MIN_ITEMS_KEPT) {
+                return;
+            }
+            var cont = block.cloneNode(true);
+            var contList = cont.querySelector('ul');
+            contList.innerHTML = '';
+            Array.prototype.slice.call(cont.children).forEach(function (child) {
+                if (child !== contList) {
+                    cont.removeChild(child); // la suite n'a pas d'en-tête
+                }
+            });
+            cont.classList.add('cv-cont');
+
+            src.appendChild(block);
+            while (overflows(src) && list.children.length > MIN_ITEMS_KEPT) {
+                contList.insertBefore(list.lastElementChild, contList.firstChild);
+            }
+            if (overflows(src)) { // impossible de garder assez de puces : tout le bloc reste en page 2
+                while (contList.firstElementChild) {
+                    list.appendChild(contList.firstElementChild);
+                }
+                dst.insertBefore(block, dst.firstChild);
+                return;
+            }
+            if (contList.children.length) {
+                dst.insertBefore(cont, dst.firstChild);
+            }
+        }
+
+        /* Déplace la fin de src au début de dst tant que src déborde. */
+        function spill(src, dst) {
+            while (overflows(src) && src.lastElementChild && !src.lastElementChild.classList.contains('photo')) {
+                dst.insertBefore(src.lastElementChild, dst.firstChild);
+            }
+            if (dst.firstElementChild) {
+                splitFirst(src, dst);
+            }
+            var last = src.lastElementChild;
+            if (last && last.classList.contains('section-title')) { // pas de titre seul en bas de page
+                dst.insertBefore(last, dst.firstChild);
+            }
+        }
+
+        function layoutTwoPages() {
+            var sheet1 = document.querySelector('.sheet');
+            var side1 = sheet1.querySelector('.sidebar');
+            var main1 = sheet1.querySelector('.main');
+            var sideHtml = side1.innerHTML;
+            var mainHtml = main1.innerHTML;
+
+            var sheet2 = sheet1.cloneNode(false);
+            var side2 = side1.cloneNode(false);
+            var main2 = main1.cloneNode(false);
+            // même ordre que la page 1 (barre latérale puis colonne principale)
+            Array.prototype.slice.call(sheet1.children).forEach(function (child) {
+                if (child === side1) {
+                    sheet2.appendChild(side2);
+                } else if (child === main1) {
+                    sheet2.appendChild(main2);
+                }
+            });
+            sheet1.parentNode.insertBefore(sheet2, sheet1.nextSibling);
+            document.body.classList.add('cv-two-pages');
+
+            var header = sheet1.querySelector('.header');
+            if (header) {
+                fit(header, MIN_K);
+            }
+            var k = 1;
+            for (;;) {
+                side1.innerHTML = sideHtml;
+                main1.innerHTML = mainHtml;
+                side2.innerHTML = '';
+                main2.innerHTML = '';
+                [side1, main1, side2, main2].forEach(function (block) {
+                    setK(block, k);
+                });
+                spill(main1, main2);
+                spill(side1, side2);
+                if ((!overflows(main2) && !overflows(side2)) || k <= MIN_K) {
+                    break;
+                }
+                k = Math.round((k - 0.02) * 100) / 100;
+            }
         }
 
         function run() {
             try {
-                document.querySelectorAll('[data-fit]').forEach(fit);
+                if (!fitsOnOnePage()) {
+                    layoutTwoPages();
+                }
             } finally {
+                window.cvPages = document.querySelectorAll('.sheet').length;
                 window.cvReady = true; // attendu par Gotenberg (waitForExpression)
             }
         }

@@ -28,6 +28,9 @@
 .preview {
   position: sticky;
   top: 130px;
+  /* CV sur deux pages : l'aperçu défile dans son propre cadre */
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
 }
 
 .preview-tools { margin-bottom: 8px; }

@@ -1,0 +1,526 @@
+/* =====================================================================
+   Template "frise" — variation du CV d'origine « grenat ».
+   Frise chronologique : les expériences s'enchaînent sur une ligne de temps.
+   ===================================================================== */
+
+/* Les tailles des blocs [data-fit] sont multipliées par --k
+   (1 par défaut, réduit par le script de la page si le contenu déborde). */
+
+@font-face {
+    font-family: 'Inter';
+    src: url('Inter-Light.otf') format('opentype');
+    font-weight: 300;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Inter';
+    src: url('Inter-Regular.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Inter';
+    src: url('Inter-Medium.otf') format('opentype');
+    font-weight: 500;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Inter';
+    src: url('Inter-SemiBold.otf') format('opentype');
+    font-weight: 600;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Inter';
+    src: url('Inter-Bold.otf') format('opentype');
+    font-weight: 700;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Inter';
+    src: url('Inter-ExtraBold.otf') format('opentype');
+    font-weight: 800;
+    font-style: normal;
+}
+
+@page {
+    size: A4;
+    margin: 0;
+}
+
+/* ------------------------------------------------------------------
+   Variables de la variante : couleurs, polices.
+   ------------------------------------------------------------------ */
+:root {
+    --c1: #6E0F12;
+    --c2: #8B1538;
+    --font-head: 'Inter';
+    --font-body: 'Inter';
+    --text: #222;
+    --page-bg: #fff;
+    --header-bg: linear-gradient(120deg, var(--c1) 0%, var(--c2) 100%);
+    --header-text: #fff;
+    --header-muted: rgba(255, 255, 255, 0.86);
+    --header-strong: #fff;
+    --header-line: rgba(255, 255, 255, 0.35);
+    --icon: #fff;
+    --pin: #ffb3b8;
+    --side-bg: #f7eef0;
+    --side-text: #3a2226;
+    --chip-bg: transparent;
+    --chip-border: var(--c1);
+    --chip-text: var(--c1);
+    --photo-border: #fff;
+    --photo-radius: 50%;
+    --accent: var(--c1);
+    --rule: var(--c1);
+    --date: #fff;
+    --card-bg: transparent;
+    --card-border: #e2c4c9;
+    --muted: #7a6a6d;
+    --strong: #111;
+    --sidebar-width: 52.5mm;
+    --gap: 3mm;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    font-family: var(--font-body), sans-serif;
+    color: var(--text);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+ul {
+    list-style: none;
+}
+
+/* Prévisualisation dans le navigateur : feuille centrée sur fond gris */
+@media screen {
+    body {
+        background: #d9d9d9;
+        padding: 8mm 0;
+    }
+
+    .sheet {
+        box-shadow: 0 2px 14px rgba(0, 0, 0, 0.25);
+    }
+}
+
+/* ------------------------------------------------------------- page */
+.sheet {
+    width: 210mm;
+    height: 297mm;
+    margin: 0 auto;
+    background: var(--page-bg);
+    padding: 5mm 4.5mm 3mm 5mm;
+    display: grid;
+    grid-template-columns: var(--sidebar-width) 1fr;
+    grid-template-rows: 30.5mm 1fr;
+    column-gap: var(--gap);
+    row-gap: 1.4mm;
+    overflow: hidden;
+}
+
+[data-fit] {
+    --k: 1;
+    overflow: hidden;
+    min-height: 0;
+}
+
+/* ----------------------------------------------------------- en-tête */
+.header {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: var(--sidebar-width) 1fr;
+    column-gap: var(--gap);
+    padding: 2.3mm 0 1.6mm 0;
+    background: var(--header-bg);
+    color: var(--header-text);
+}
+
+.identity {
+    padding-left: 1.6mm;
+}
+
+.name {
+    font-family: var(--font-head), sans-serif;
+    font-size: calc(15.5pt * var(--k));
+    font-weight: 700;
+    line-height: 1.15;
+    white-space: nowrap;
+    margin-bottom: calc(2.4mm * var(--k));
+}
+
+.contact li {
+    display: flex;
+    align-items: center;
+    gap: 1.4mm;
+    font-size: calc(7.6pt * var(--k));
+    line-height: 1.2;
+    margin-bottom: calc(1.5mm * var(--k));
+}
+
+.contact svg {
+    width: calc(2.6mm * var(--k));
+    height: calc(2.6mm * var(--k));
+    flex-shrink: 0;
+    fill: none;
+    stroke: var(--icon);
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+}
+
+.contact svg.pin path {
+    fill: var(--pin);
+    stroke: var(--pin);
+}
+
+.contact svg.pin circle {
+    fill: #fff;
+    stroke: none;
+}
+
+.pitch {
+    padding-right: 6mm;
+}
+
+.headline {
+    font-family: var(--font-head), sans-serif;
+    font-size: calc(14.5pt * var(--k));
+    font-weight: 700;
+    letter-spacing: 0.2pt;
+    line-height: 1.15;
+    text-align: right;
+    padding-bottom: calc(1mm * var(--k));
+    margin-bottom: calc(1.6mm * var(--k));
+    border-bottom: 0.5mm solid var(--header-line);
+}
+
+.summary {
+    font-size: calc(7.9pt * var(--k));
+    font-weight: 300;
+    line-height: 1.3;
+    color: var(--header-muted);
+}
+
+.summary strong {
+    font-weight: 500;
+    color: var(--header-strong);
+}
+
+/* --------------------------------------------------- barre latérale */
+.sidebar {
+    padding: calc(3mm * var(--k)) 0 3mm 0;
+    background: var(--side-bg);
+    color: var(--side-text);
+}
+
+/* Photo : la photo source est très serrée ; l'image est dézoomée dans le cercle,
+   le fond prolonge le mur gris et les bords sont fondus (voir CV/contrat_template.md).
+   Réglages : --photo-height, --photo-top, --photo-left. */
+.photo {
+    --photo-height: 104%;
+    --photo-top: 1.5%;
+    --photo-left: 50%;
+    position: relative;
+    width: calc(40mm * var(--k));
+    height: calc(40mm * var(--k));
+    margin: 0 auto calc(2.2mm * var(--k));
+    border-radius: var(--photo-radius);
+    border: 1.1mm solid var(--photo-border);
+    overflow: hidden;
+    background: linear-gradient(180deg, #b7afa4 0%, #c6c0b8 55%, #cdc8c2 100%);
+    box-shadow: 0 1mm 3mm rgba(0, 0, 0, 0.3);
+}
+
+.photo img {
+    position: absolute;
+    top: var(--photo-top);
+    left: var(--photo-left);
+    height: var(--photo-height);
+    width: auto;
+    transform: translateX(-50%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 93%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 93%, transparent 100%);
+}
+
+.skill-block {
+    margin-bottom: calc(3.4mm * var(--k));
+}
+
+.skill-block h3 {
+    margin: 0 0 calc(1.9mm * var(--k)) 2.6mm;
+    padding: calc(1.7mm * var(--k)) 3mm;
+    background: var(--chip-bg);
+    border-left: 1mm solid var(--chip-border);
+    color: var(--chip-text);
+    font-family: var(--font-head), sans-serif;
+    font-size: calc(8.8pt * var(--k));
+    font-weight: 700;
+    letter-spacing: 0.6pt;
+    text-transform: uppercase;
+}
+
+.skill-block li {
+    padding: 0 3mm 0 6.3mm;
+    margin-bottom: calc(0.55mm * var(--k));
+    font-size: calc(10.3pt * var(--k));
+    font-weight: 300;
+    line-height: 1.3;
+}
+
+/* ------------------------------------------------- colonne principale */
+.section-title {
+    margin: calc(2.6mm * var(--k)) 0 calc(2.2mm * var(--k));
+    padding-bottom: calc(0.7mm * var(--k));
+    border-bottom: 0.6mm solid var(--rule);
+    color: var(--accent);
+    font-family: var(--font-head), sans-serif;
+    font-size: calc(14pt * var(--k));
+    font-weight: 800;
+    letter-spacing: 0.7pt;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+.section-title:first-child {
+    margin-top: calc(0.8mm * var(--k));
+}
+
+.card {
+    margin-bottom: calc(1.8mm * var(--k));
+    padding: calc(1.6mm * var(--k)) 2mm calc(1.4mm * var(--k)) 3.2mm;
+    background: var(--card-bg);
+    border-left: 0.7mm solid var(--card-border);
+    border-radius: 0.6mm;
+}
+
+.card-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 3.4mm;
+    margin-bottom: calc(1.3mm * var(--k));
+}
+
+.dates {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    width: calc(12.5mm * var(--k));
+    padding-top: calc(0.5mm * var(--k));
+    color: var(--date);
+    font-size: calc(7.6pt * var(--k));
+    font-weight: 700;
+    line-height: 1.45;
+}
+
+.titles {
+    flex: 1;
+    min-width: 0;
+}
+
+.title {
+    color: var(--accent);
+    font-family: var(--font-head), sans-serif;
+    font-size: calc(10pt * var(--k));
+    font-weight: 700;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: calc(8.6pt * var(--k));
+    font-weight: 400;
+    line-height: 1.25;
+}
+
+.items li {
+    font-size: calc(7.1pt * var(--k));
+    font-weight: 400;
+    line-height: 1.25;
+}
+
+.items strong {
+    font-weight: 700;
+    color: var(--strong);
+}
+
+/* Formations : une ligne de titre, date centrée verticalement */
+.card.education {
+    padding-top: calc(1.8mm * var(--k));
+    padding-bottom: calc(1.8mm * var(--k));
+}
+
+.card.education .card-head {
+    align-items: center;
+    margin-bottom: 0;
+}
+
+.card.education .dates {
+    align-items: center;
+    padding-top: 0;
+    font-size: calc(8pt * var(--k));
+}
+
+/* ------------------------------------------------ spécifique à la variante */
+/* En-tête : coin arrondi en bas à droite */
+.header {
+    border-radius: 0 0 14mm 0;
+}
+
+/* Barre latérale claire, photo à double anneau */
+.sidebar {
+    border-radius: 0 0 0 0;
+}
+
+.photo {
+    box-shadow: 0 0 0 0.6mm var(--c1), 0 1mm 3mm rgba(0, 0, 0, 0.25);
+}
+
+.skill-block h3 {
+    margin-left: 3mm;
+    padding: calc(0.8mm * var(--k)) 0 calc(0.8mm * var(--k)) 3mm;
+    border-left: 1.2mm solid var(--c1);
+    letter-spacing: 0.9pt;
+}
+
+.skill-block li {
+    position: relative;
+    padding-left: 8mm;
+    font-weight: 400;
+    font-size: calc(9.6pt * var(--k));
+}
+
+.skill-block li::before {
+    content: '';
+    position: absolute;
+    left: 4.5mm;
+    top: 0.62em;
+    width: 1.3mm;
+    height: 1.3mm;
+    border-radius: 50%;
+    background: var(--c2);
+}
+
+/* Titres de section : pastille carrée */
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 2.4mm;
+    border-bottom: none;
+    font-weight: 800;
+    font-size: calc(13pt * var(--k));
+}
+
+.section-title::before {
+    content: '';
+    width: calc(3.4mm * var(--k));
+    height: calc(3.4mm * var(--k));
+    border-radius: 0.8mm;
+    background: var(--c1);
+    flex-shrink: 0;
+}
+
+.section-title::after {
+    content: '';
+    flex: 1;
+    height: 0.3mm;
+    background: var(--card-border);
+}
+
+/* Ligne de temps : filet vertical, point par expérience */
+.card {
+    position: relative;
+    margin: 0 0 0 1.6mm;
+    padding: 0 1mm calc(2.6mm * var(--k)) 5.5mm;
+    border-left: 0.5mm solid var(--card-border);
+    border-radius: 0;
+}
+
+.card::before {
+    content: '';
+    position: absolute;
+    left: -2.05mm;
+    top: calc(0.4mm * var(--k));
+    width: 3.6mm;
+    height: 3.6mm;
+    border-radius: 50%;
+    background: #fff;
+    border: 0.9mm solid var(--c1);
+    box-sizing: border-box;
+}
+
+.card.cv-cont::before {
+    display: none;
+}
+
+.card-head {
+    flex-direction: column;
+    gap: calc(0.6mm * var(--k));
+}
+
+.dates {
+    flex-direction: row;
+    width: auto;
+    gap: 1.2mm;
+    padding: calc(0.3mm * var(--k)) 2.2mm;
+    border-radius: 3mm;
+    background: var(--c1);
+    font-size: calc(7pt * var(--k));
+    line-height: 1.3;
+}
+
+.dates span + span::before {
+    content: '→ ';
+}
+
+.title {
+    font-size: calc(9.6pt * var(--k));
+    font-weight: 800;
+}
+
+.subtitle {
+    font-size: calc(8pt * var(--k));
+}
+
+.items li {
+    position: relative;
+    padding-left: 2.6mm;
+}
+
+.items li::before {
+    content: '›';
+    position: absolute;
+    left: 0;
+    color: var(--c2);
+    font-weight: 700;
+}
+
+/* Formations : date et intitulé sur une ligne */
+.card.education .card-head {
+    flex-direction: row;
+    align-items: center;
+    gap: 2.4mm;
+}
+
+.card.education .dates {
+    padding: calc(0.3mm * var(--k)) 2.2mm;
+    font-size: calc(7.4pt * var(--k));
+}
+
+.card.education {
+    padding-top: 0;
+    padding-bottom: calc(2.2mm * var(--k));
+}

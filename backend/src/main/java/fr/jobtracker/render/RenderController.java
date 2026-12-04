@@ -65,7 +65,7 @@ public class RenderController {
     }
 
     @PostMapping(path = "/api/projects/{projectId}/render/{template}/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
-    @Operation(summary = "PDF une page via Gotenberg ; corps optionnel = brouillon non enregistré (503 si indisponible)")
+    @Operation(summary = "PDF (une ou deux pages A4) via Gotenberg ; corps optionnel = brouillon non enregistré (503 si indisponible)")
     public ResponseEntity<byte[]> pdf(@PathVariable long projectId, @PathVariable String template,
                                       @RequestBody(required = false) CvDocument draft) {
         RenderService.Generated generated = render.pdf(projectId, template, draft);

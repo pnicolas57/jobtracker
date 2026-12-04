@@ -11,7 +11,7 @@ public interface PdfGenerator {
     /**
      * @param indexHtml page HTML complète
      * @param assets    fichiers référencés par la page par leur simple nom (CSS, polices)
-     * @return un PDF A4 d'une page
+     * @return un PDF A4 (une ou deux pages)
      */
     byte[] htmlToPdf(String indexHtml, Map<String, byte[]> assets);
 

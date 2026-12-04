@@ -88,7 +88,6 @@ public class GotenbergPdfGenerator implements PdfGenerator {
         body.add("preferCssPageSize", "true");
         body.add("printBackground", "true");
         body.add("waitForExpression", READY_EXPRESSION);
-        body.add("nativePages", "1");
 
         boolean acquired = false;
         try {
