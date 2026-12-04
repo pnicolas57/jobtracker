@@ -1,4 +1,8 @@
-import { Component, OnInit, inject, input, numberAttribute, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, numberAttribute, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter, map, startWith } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
@@ -11,7 +15,7 @@ import { ProjectContext } from './project-context';
 @Component({
   selector: 'app-project',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, MatTabsModule, MatButtonModule, MatIconModule,
-    MatProgressBarModule],
+    MatProgressBarModule, MatTooltipModule],
   providers: [ProjectContext],
   template: `
     @if (ctx.project(); as p) {
@@ -21,13 +25,19 @@ import { ProjectContext } from './project-context';
           <h1>{{ p.name }}</h1>
           @if (p.owner) { <span class="muted">— {{ p.owner }}</span> }
         </div>
-        <nav mat-tab-nav-bar [tabPanel]="panel">
-          @for (tab of tabs; track tab.path) {
-            <a mat-tab-link [routerLink]="tab.path" routerLinkActive #rla="routerLinkActive" [active]="rla.isActive">
-              <mat-icon class="tab-icon">{{ tab.icon }}</mat-icon> {{ tab.label }}
-            </a>
-          }
-        </nav>
+        <div class="tabs-row">
+          <nav mat-tab-nav-bar [tabPanel]="panel">
+            @for (tab of tabs; track tab.path) {
+              <a mat-tab-link [routerLink]="tab.path" routerLinkActive #rla="routerLinkActive" [active]="rla.isActive">
+                <mat-icon class="tab-icon">{{ tab.icon }}</mat-icon> {{ tab.label }}
+              </a>
+            }
+          </nav>
+          <a mat-icon-button class="help" [href]="'/guide#' + helpSection()" target="_blank" rel="noopener"
+             matTooltip="Aide sur cet onglet (s'ouvre dans un nouvel onglet)">
+            <mat-icon>help_outline</mat-icon>
+          </a>
+        </div>
       </div>
       <mat-tab-nav-panel #panel>
         <router-outlet />
@@ -43,6 +53,9 @@ import { ProjectContext } from './project-context';
     .title { display: flex; align-items: center; gap: 8px; }
     .title h1 { margin: 0; font-size: 22px; }
     .tab-icon { margin-right: 6px; }
+    .tabs-row { display: flex; align-items: center; }
+    .tabs-row nav { flex: 1; }
+    .help { color: var(--grenat); }
   `,
 })
 export class ProjectPage implements OnInit {
@@ -51,6 +64,31 @@ export class ProjectPage implements OnInit {
 
   readonly id = input.required({ transform: numberAttribute });
   readonly error = signal<string | null>(null);
+
+  private readonly router = inject(Router);
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map(() => this.router.url),
+      startWith(this.router.url),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  /** Section du guide correspondant à l'onglet affiché (aide contextuelle). */
+  readonly helpSection = computed(() => {
+    const url = this.url();
+    if (url.includes('/import')) {
+      return 'import';
+    }
+    if (url.includes('/versions')) {
+      return 'versions';
+    }
+    if (url.includes('/generer')) {
+      return 'generer';
+    }
+    return 'editeur';
+  });
 
   readonly tabs = [
     { path: 'import', label: 'Import', icon: 'upload_file' },

@@ -1,0 +1,424 @@
+<!-- Barre minimale quand on consulte le guide sans être connecté -->
+@if (auth.user() === null) {
+  <header class="public-bar no-print">
+    <a routerLink="/connexion" class="brand">
+      <img src="favicon.svg" alt="" width="26" height="26">
+      <span>Job Tracker <small>· CV</small></span>
+    </a>
+    <a mat-flat-button routerLink="/connexion" class="login-btn"><mat-icon>login</mat-icon> Se connecter</a>
+  </header>
+}
+
+<!-- ================================================================ EN-TÊTE -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <span class="eyebrow"><mat-icon>menu_book</mat-icon> Guide d'utilisation</span>
+      <h1>Votre CV, de votre PDF à un document soigné en quelques minutes</h1>
+      <p>
+        Importez votre CV existant grâce à l'IA, ajustez-le dans l'éditeur, gardez une version par candidature
+        et générez-le dans 15 modèles, sur une ou deux pages.
+      </p>
+      <div class="hero-actions no-print">
+        @if (auth.user()) {
+          <a mat-flat-button routerLink="/projets" class="cta"><mat-icon>folder_open</mat-icon> Ouvrir mes projets</a>
+        } @else {
+          <a mat-flat-button routerLink="/connexion" class="cta"><mat-icon>login</mat-icon> Se connecter</a>
+        }
+        <button mat-stroked-button class="ghost" (click)="print()">
+          <mat-icon>download</mat-icon> Télécharger en PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Le parcours en 4 étapes -->
+    <ol class="journey">
+      <li><span class="dot">1</span><mat-icon>create_new_folder</mat-icon><b>Créer</b><small>un projet</small></li>
+      <li><span class="dot">2</span><mat-icon>auto_awesome</mat-icon><b>Importer</b><small>avec l'IA</small></li>
+      <li><span class="dot">3</span><mat-icon>edit_note</mat-icon><b>Ajuster</b><small>dans l'éditeur</small></li>
+      <li><span class="dot">4</span><mat-icon>picture_as_pdf</mat-icon><b>Générer</b><small>le PDF</small></li>
+    </ol>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- ============================================================== SOMMAIRE -->
+  <nav class="toc no-print" aria-label="Sommaire du guide">
+    <p class="toc-title">Sommaire</p>
+    @for (s of sections; track s.id) {
+      <a [href]="'/guide#' + s.id" (click)="goTo(s.id, $event)" [class.active]="active() === s.id">
+        <mat-icon>{{ s.icon }}</mat-icon> {{ s.title }}
+      </a>
+    }
+    <button mat-stroked-button class="toc-pdf" (click)="print()">
+      <mat-icon>download</mat-icon> Guide en PDF
+    </button>
+  </nav>
+
+  <main class="content">
+
+    <!-- ========================================================== 1. PREMIERS PAS -->
+    <section class="chapter" id="demarrer">
+      <header class="chapter-head">
+        <span class="chapter-icon"><mat-icon>rocket_launch</mat-icon></span>
+        <div>
+          <span class="chapter-num">Chapitre 1</span>
+          <h2>Premiers pas</h2>
+        </div>
+      </header>
+
+      <div class="steps">
+        <div class="step">
+          <span class="step-num">1</span>
+          <div>
+            <h3>Se connecter</h3>
+            <p>Saisissez l'identifiant et le mot de passe qui vous ont été communiqués, puis
+              <span class="ui-btn primary">Se connecter</span>.</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-num">2</span>
+          <div>
+            <h3>Se repérer</h3>
+            <p>La barre grenat en haut de l'écran est toujours visible : le logo ramène à vos projets,
+              <span class="ui-icon"><mat-icon>help_outline</mat-icon></span> ouvre ce guide et
+              <span class="ui-icon"><mat-icon>logout</mat-icon></span> vous déconnecte.</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-num">3</span>
+          <div>
+            <h3>Trouver de l'aide au bon endroit</h3>
+            <p>Dans chaque projet, le bouton <span class="ui-icon"><mat-icon>help_outline</mat-icon></span> à droite des onglets
+              ouvre directement la partie du guide qui correspond à l'onglet affiché.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout tip">
+        <mat-icon>lightbulb</mat-icon>
+        <p><b>Un projet = un CV.</b> Créez par exemple un projet « CV Tech Lead » et un projet « CV DevOps » pour décliner
+          votre parcours selon les postes visés.</p>
+      </div>
+    </section>
+
+    <!-- ========================================================== 2. PROJETS -->
+    <section class="chapter" id="projets">
+      <header class="chapter-head">
+        <span class="chapter-icon"><mat-icon>folder_open</mat-icon></span>
+        <div>
+          <span class="chapter-num">Chapitre 2</span>
+          <h2>Les projets</h2>
+        </div>
+      </header>
+
+      <p class="lead">La page <b>Mes projets de CV</b> liste tous vos CV, du plus récemment modifié au plus ancien.</p>
+
+      <div class="mock">
+        <div class="mock-card">
+          <div class="mock-title">CV Tech Lead <mat-icon>more_vert</mat-icon></div>
+          <div class="mock-sub">Pierre NICOLAS · modifié le 04/12/2026</div>
+          <div class="mock-chips"><span class="on">Contenu importé</span><span>Photo</span><span>3 versions</span></div>
+          <div class="mock-actions"><span>Éditer</span><span>Générer</span></div>
+        </div>
+        <ul class="legend">
+          <li><b>Créer :</b> tapez un nom dans « Nouveau projet » puis <span class="ui-btn primary">Créer</span> : vous arrivez directement sur l'import.</li>
+          <li><b>Renommer, supprimer :</b> menu <span class="ui-icon"><mat-icon>more_vert</mat-icon></span> de la carte.</li>
+          <li><b>Les étiquettes</b> résument l'état du projet : contenu, photo, nombre de versions, PDF d'origine.</li>
+        </ul>
+      </div>
+
+      <div class="callout warn">
+        <mat-icon>warning</mat-icon>
+        <p>Supprimer un projet efface définitivement son contenu, sa photo et toutes ses versions.</p>
+      </div>
+    </section>
+
+    <!-- ========================================================== 3. IMPORT -->
+    <section class="chapter" id="import">
+      <header class="chapter-head">
+        <span class="chapter-icon"><mat-icon>upload_file</mat-icon></span>
+        <div>
+          <span class="chapter-num">Chapitre 3</span>
+          <h2>Importer un CV avec l'IA</h2>
+        </div>
+      </header>
+
+      <p class="lead">Plutôt que de tout ressaisir, vous faites lire votre CV PDF par une IA (Claude) qui le transforme
+        en données que l'application comprend. Onglet <b>Import</b> du projet :</p>
+
+      <div class="timeline">
+        <div class="t-item">
+          <span class="t-dot"><mat-icon>picture_as_pdf</mat-icon></span>
+          <div class="t-body">
+            <h3>Déposer le PDF <span class="tag">facultatif</span></h3>
+            <p>Le PDF d'origine est conservé dans le projet, pour mémoire. Il n'est pas lu par l'application.</p>
+          </div>
+        </div>
+        <div class="t-item">
+          <span class="t-dot"><mat-icon>content_copy</mat-icon></span>
+          <div class="t-body">
+            <h3>Copier le prompt et l'envoyer à Claude</h3>
+            <p><span class="ui-btn primary">Copier le prompt</span> puis <span class="ui-btn">Ouvrir Claude</span>.
+              Dans Claude, collez le prompt (<kbd>Ctrl</kbd> + <kbd>V</kbd>) et <b>joignez le PDF</b> de votre CV.</p>
+          </div>
+        </div>
+        <div class="t-item">
+          <span class="t-dot"><mat-icon>data_object</mat-icon></span>
+          <div class="t-body">
+            <h3>Coller la réponse</h3>
+            <p>Copiez la réponse de Claude et collez-la dans la zone « Réponse (cv.json) ». Pas besoin de nettoyer :
+              les <code>```</code> et le texte autour du JSON sont ignorés. Vous pouvez aussi
+              <span class="ui-btn">Charger un fichier .json</span>.</p>
+          </div>
+        </div>
+        <div class="t-item">
+          <span class="t-dot"><mat-icon>rule</mat-icon></span>
+          <div class="t-body">
+            <h3>Vérifier, puis importer</h3>
+            <p><span class="ui-btn">Vérifier</span> affiche soit un résumé (nombre d'expériences, de puces, de compétences…),
+              soit la liste précise des erreurs. Si tout est bon : <span class="ui-btn primary">Importer dans le projet</span>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="callout tip">
+          <mat-icon>lightbulb</mat-icon>
+          <p><b>Relisez le résumé :</b> une IA peut oublier ou fusionner des éléments. Comparez le nombre d'expériences
+            avec votre CV avant d'importer.</p>
+        </div>
+        <div class="callout info">
+          <mat-icon>info</mat-icon>
+          <p>L'import <b>remplace</b> le contenu du projet (la photo est conservée) et crée automatiquement
+            une version « Import du … ».</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== 4. ÉDITEUR -->
+    <section class="chapter" id="editeur">
+      <header class="chapter-head">
+        <span class="chapter-icon"><mat-icon>edit_note</mat-icon></span>
+        <div>
+          <span class="chapter-num">Chapitre 4</span>
+          <h2>Modifier le contenu</h2>
+        </div>
+      </header>
+
+      <p class="lead">L'onglet <b>Éditeur</b> présente le formulaire à gauche et l'<b>aperçu en direct</b> à droite :
+        chaque frappe met le CV à jour en une demi-seconde, même avant d'enregistrer.</p>
+
+      <div class="editor-map">
+        <div class="em-form">
+          <div class="em-bar"><span class="ui-btn primary">Enregistrer</span><span class="ui-btn">Enregistrer + version</span><span class="ui-btn">Annuler</span></div>
+          <div class="em-panel">Identité et photo</div>
+          <div class="em-panel">Titre et accroche</div>
+          <div class="em-panel">Compétences</div>
+          <div class="em-panel">Langues</div>
+          <div class="em-panel open">Expériences
+            <div class="em-sub">Développeur Java senior — …</div>
+            <div class="em-sub">Tech lead Java — …</div>
+          </div>
+          <div class="em-panel">Formations</div>
+        </div>
+        <div class="em-preview">
+          <div class="em-tools"><span>Template ▾</span><span>S M L</span><mat-icon>print</mat-icon></div>
+          <div class="em-sheet"><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+      </div>
+
+      <div class="features">
+        <div class="feature">
+          <mat-icon>visibility_off</mat-icon>
+          <h3>Masquer sans supprimer</h3>
+          <p>Chaque élément a une case <b>Visible</b>. Décochée, l'élément reste dans le projet mais disparaît du CV :
+            idéal pour adapter un CV à une offre.</p>
+        </div>
+        <div class="feature">
+          <mat-icon>format_bold</mat-icon>
+          <h3>Mettre en gras</h3>
+          <p>Entourez le texte de deux astérisques : <code>**Migration technique :**</code> devient
+            <b>Migration technique :</b></p>
+        </div>
+        <div class="feature">
+          <mat-icon>drag_indicator</mat-icon>
+          <h3>Réordonner</h3>
+          <p>Faites glisser la poignée <span class="ui-icon"><mat-icon>drag_indicator</mat-icon></span> des catégories et des puces ;
+            les expériences se déplacent avec <span class="ui-icon"><mat-icon>arrow_upward</mat-icon></span>
+            <span class="ui-icon"><mat-icon>arrow_downward</mat-icon></span>.</p>
+        </div>
+        <div class="feature">
+          <mat-icon>sell</mat-icon>
+          <h3>Compétences en étiquettes</h3>
+          <p>Tapez une compétence puis <kbd>Entrée</kbd> ou une virgule. La croix d'une étiquette la retire.</p>
+        </div>
+        <div class="feature">
+          <mat-icon>add_a_photo</mat-icon>
+          <h3>La photo</h3>
+          <p>Panneau « Identité et photo » : JPEG, PNG ou WebP, 5 Mo maximum. Elle est conservée lors d'un nouvel import.</p>
+        </div>
+        <div class="feature">
+          <mat-icon>event</mat-icon>
+          <h3>Les dates</h3>
+          <p>Mois et année pour les expériences ; cochez <b>Poste actuel</b> pour afficher « Aujourd'hui ».
+            Formations : <code>2005</code> ou <code>2005-06</code>.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="callout warn">
+          <mat-icon>save</mat-icon>
+          <p><b>Pensez à enregistrer.</b> Le point « ● Modifications non enregistrées » vous le rappelle, et l'application
+            demande confirmation si vous quittez la page.</p>
+        </div>
+        <div class="callout info">
+          <mat-icon>fact_check</mat-icon>
+          <p>À l'enregistrement, le contenu est vérifié : les erreurs éventuelles s'affichent en haut du formulaire,
+            avec l'élément concerné.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== 5. VERSIONS -->
+    <section class="chapter" id="versions">
+      <header class="chapter-head">
+        <span class="chapter-icon"><mat-icon>history</mat-icon></span>
+        <div>
+          <span class="chapter-num">Chapitre 5</span>
+          <h2>Les versions</h2>
+        </div>
+      </header>
+
+      <p class="lead">Une version est une <b>photographie complète</b> du CV (contenu et photo) à un instant donné.
+        Gardez-en une par candidature : vous saurez toujours ce que vous avez envoyé.</p>
+
+      <div class="versions-demo">
+        <div class="v-row"><mat-icon>history</mat-icon><div><b>Candidature Société X</b><small>04/12/2026 10:12 · avec photo</small></div>
+          <span class="v-actions"><mat-icon>visibility</mat-icon><mat-icon>download</mat-icon><mat-icon>edit</mat-icon><span class="ui-btn">Restaurer</span><mat-icon>delete</mat-icon></span></div>
+        <div class="v-row"><mat-icon>history</mat-icon><div><b>Import du 02/12/2026 21:30</b><small>créée automatiquement</small></div>
+          <span class="v-actions"><mat-icon>visibility</mat-icon><mat-icon>download</mat-icon><mat-icon>edit</mat-icon><span class="ui-btn">Restaurer</span><mat-icon>delete</mat-icon></span></div>
+      </div>
+
+      <ul class="checklist">
+        <li><mat-icon>bookmark_add</mat-icon><span><b>Créer :</b> onglet Versions, libellé puis « Figer le contenu enregistré » — ou directement
+          <span class="ui-btn">Enregistrer + version</span> dans l'éditeur.</span></li>
+        <li><mat-icon>visibility</mat-icon><span><b>Consulter, télécharger :</b> l'œil affiche un résumé, la flèche télécharge le fichier <code>cv.json</code>.</span></li>
+        <li><mat-icon>restore</mat-icon><span><b>Restaurer :</b> la version redevient le contenu courant. Le contenu actuel est d'abord
+          sauvegardé dans une version « Avant restauration de … » : rien n'est perdu.</span></li>
+      </ul>
+
+      <div class="callout info">
+        <mat-icon>info</mat-icon>
+        <p>Une version fige le contenu <b>enregistré</b>, pas les modifications en cours dans l'éditeur.</p>
+      </div>
+    </section>
+
+    <!-- ========================================================== 6. GÉNÉRER -->
+    <section class="chapter" id="generer">
+      <header class="chapter-head">
+        <span class="chapter-icon"><mat-icon>picture_as_pdf</mat-icon></span>
+        <div>
+          <span class="chapter-num">Chapitre 6</span>
+          <h2>Générer le CV</h2>
+        </div>
+      </header>
+
+      <p class="lead">Onglet <b>Générer</b> : choisissez un modèle dans la liste, l'aperçu A4 s'affiche à droite,
+        puis téléchargez.</p>
+
+      <div class="grid-2 choice">
+        <div class="option recommended">
+          <span class="badge">Recommandé</span>
+          <mat-icon>cloud_download</mat-icon>
+          <h3>PDF (serveur)</h3>
+          <p>Un clic, un fichier prêt à envoyer, nommé <code>CV_Prenom_NOM_modele.pdf</code>.</p>
+        </div>
+        <div class="option">
+          <mat-icon>print</mat-icon>
+          <h3>Imprimer (navigateur)</h3>
+          <p>Solution de secours si le bouton PDF est grisé. Dans la fenêtre d'impression :</p>
+          <ul>
+            <li>Destination : <b>Enregistrer au format PDF</b></li>
+            <li>Marges : <b>Aucune</b></li>
+            <li>Option <b>Graphiques d'arrière-plan</b> cochée</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 class="sub-title">Une page… ou deux</h3>
+      <div class="pages-rule">
+        <div class="pr-step"><div class="pr-sheet one"></div><b>Ça tient</b><small>taille normale</small></div>
+        <mat-icon>arrow_forward</mat-icon>
+        <div class="pr-step"><div class="pr-sheet one dense"></div><b>Un peu long</b><small>texte réduit, jusqu'à 80 %</small></div>
+        <mat-icon>arrow_forward</mat-icon>
+        <div class="pr-step"><div class="pr-pair"><div class="pr-sheet one dense"></div><div class="pr-sheet two"></div></div><b>Trop long</b><small>passage sur 2 pages</small></div>
+      </div>
+      <p class="muted-note">Une expérience à cheval est coupée proprement entre deux puces. Au-delà de deux pages pleines, la fin est coupée :
+        masquez des éléments dans l'éditeur. L'aperçu indique « CV sur 2 pages » le cas échéant.</p>
+
+      <div class="callout info">
+        <mat-icon>info</mat-icon>
+        <p>L'onglet Générer utilise le contenu <b>enregistré</b>. Pour imprimer un brouillon, utilisez
+          <span class="ui-icon"><mat-icon>print</mat-icon></span> au-dessus de l'aperçu de l'éditeur.</p>
+      </div>
+    </section>
+
+    <!-- ========================================================== 7. TEMPLATES -->
+    <section class="chapter" id="templates">
+      <header class="chapter-head">
+        <span class="chapter-icon"><mat-icon>palette</mat-icon></span>
+        <div>
+          <span class="chapter-num">Chapitre 7</span>
+          <h2>Les 15 modèles</h2>
+        </div>
+      </header>
+
+      <p class="lead">Tous partagent la même structure : vous pouvez changer de modèle à tout moment, le contenu ne bouge pas.</p>
+
+      <div class="tpl-grid">
+        @for (t of templates; track t.name) {
+          <div class="tpl">
+            <div class="tpl-thumb" [style.--a]="t.colors[0]" [style.--b]="t.colors[1]">
+              <span class="th-head"></span><span class="th-side"></span><span class="th-lines"></span>
+            </div>
+            <div class="tpl-text"><b>{{ t.name }}</b><small>{{ t.text }}</small></div>
+          </div>
+        }
+      </div>
+
+      <div class="callout tip">
+        <mat-icon>lightbulb</mat-icon>
+        <p>Pour une candidature classique (banque, assurance, grand groupe), préférez <b>grenat</b>, <b>epure</b> ou
+          <b>marine</b>. <b>nuit</b> est superbe à l'écran mais consomme beaucoup d'encre si le recruteur l'imprime.</p>
+      </div>
+    </section>
+
+    <!-- ========================================================== 8. FAQ -->
+    <section class="chapter" id="faq">
+      <header class="chapter-head">
+        <span class="chapter-icon"><mat-icon>help</mat-icon></span>
+        <div>
+          <span class="chapter-num">Chapitre 8</span>
+          <h2>Questions fréquentes</h2>
+        </div>
+      </header>
+
+      <div class="faq">
+        @for (f of faqs; track f.q; let i = $index) {
+          <div class="faq-item" [class.open]="openFaq() === i">
+            <button class="faq-q" (click)="toggleFaq(i)" [attr.aria-expanded]="openFaq() === i">
+              <span>{{ f.q }}</span><mat-icon>expand_more</mat-icon>
+            </button>
+            <div class="faq-a"><p>{{ f.a }}</p></div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <footer class="guide-footer">
+      <p>Une question qui n'est pas dans ce guide ? Parlez-en à Pierre.</p>
+      <a class="no-print" [href]="'/guide#demarrer'" (click)="goTo('demarrer', $event)"><mat-icon>arrow_upward</mat-icon> Haut de page</a>
+    </footer>
+  </main>
+</div>

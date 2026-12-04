@@ -55,3 +55,9 @@ body {
 }
 
 .mat-mdc-card { margin-bottom: 16px; }
+
+/* Impression (guide en PDF, aperçus) : on masque la barre de l'application */
+@media print {
+  .topbar, .no-print { display: none !important; }
+  body { background: #fff; }
+}

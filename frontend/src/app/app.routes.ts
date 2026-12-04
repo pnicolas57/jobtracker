@@ -8,6 +8,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/login/login').then((m) => m.LoginPage),
   },
   {
+    // Guide d'utilisation : public (consultable avant connexion, par un testeur par exemple)
+    path: 'guide',
+    title: 'Guide d\'utilisation — Job Tracker',
+    loadComponent: () => import('./pages/guide/guide').then((m) => m.GuidePage),
+  },
+  {
     path: '',
     canActivate: [authGuard],
     children: [

@@ -5,13 +5,14 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../core/auth.service';
 import { errorMessage } from '../../core/errors';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule],
+  imports: [FormsModule, RouterLink, MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule],
   template: `
     <div class="center">
       <mat-card appearance="outlined" class="login">
@@ -35,6 +36,7 @@ import { errorMessage } from '../../core/errors';
             }
             <button mat-flat-button type="submit" [disabled]="busy() || !username || !password">Se connecter</button>
           </form>
+          <a class="guide-link" routerLink="/guide"><mat-icon>menu_book</mat-icon> Découvrir l'application : guide d'utilisation</a>
         </mat-card-content>
       </mat-card>
     </div>
@@ -44,6 +46,10 @@ import { errorMessage } from '../../core/errors';
               background: linear-gradient(135deg, var(--grenat) 0%, var(--grenat-2) 100%); }
     .login { width: 340px; }
     .form { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; }
+    .guide-link { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 16px;
+                  font-size: 13px; color: var(--grenat); text-decoration: none; }
+    .guide-link:hover { text-decoration: underline; }
+    .guide-link mat-icon { font-size: 18px; width: 18px; height: 18px; }
   `,
 })
 export class LoginPage {

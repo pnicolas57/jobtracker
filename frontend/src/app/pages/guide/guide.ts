@@ -1,0 +1,161 @@
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { RouterLink } from '@angular/router';
+import { AuthService } from '../../core/auth.service';
+
+interface GuideSection {
+  id: string;
+  title: string;
+  icon: string;
+}
+
+interface TemplateCard {
+  name: string;
+  colors: string[];
+  text: string;
+}
+
+interface Faq {
+  q: string;
+  a: string;
+}
+
+/**
+ * Guide d'utilisation : page accessible sans connexion (/guide), sommaire qui suit la lecture,
+ * ancres pour l'aide contextuelle des onglets (/guide#editeur…), impression en PDF par le navigateur.
+ */
+@Component({
+  selector: 'app-guide',
+  imports: [RouterLink, MatButtonModule, MatIconModule, MatTooltipModule],
+  templateUrl: './guide.html',
+  styleUrl: './guide.scss',
+})
+export class GuidePage implements OnInit, AfterViewInit, OnDestroy {
+  protected readonly auth = inject(AuthService);
+  private readonly host = inject(ElementRef<HTMLElement>);
+
+  readonly sections: GuideSection[] = [
+    { id: 'demarrer', title: 'Premiers pas', icon: 'rocket_launch' },
+    { id: 'projets', title: 'Les projets', icon: 'folder_open' },
+    { id: 'import', title: 'Importer un CV', icon: 'upload_file' },
+    { id: 'editeur', title: 'Modifier le contenu', icon: 'edit_note' },
+    { id: 'versions', title: 'Les versions', icon: 'history' },
+    { id: 'generer', title: 'Générer le CV', icon: 'picture_as_pdf' },
+    { id: 'templates', title: 'Les 15 modèles', icon: 'palette' },
+    { id: 'faq', title: 'Questions fréquentes', icon: 'help' },
+  ];
+
+  readonly templates: TemplateCard[] = [
+    { name: 'grenat', colors: ['#6E0F12', '#8B1538'], text: 'Le modèle d\'origine : en-tête et barre latérale grenat.' },
+    { name: 'grenat-clair', colors: ['#f3e3e6', '#8B1538'], text: 'Version claire : en-tête blanc, barre latérale rosée.' },
+    { name: 'grenat-serif', colors: ['#6E0F12', '#f3e6e8'], text: 'Titres à empattements, plus classique.' },
+    { name: 'lorraine', colors: ['#6E0F12', '#E3A82B'], text: 'Grenat et or mirabelle.' },
+    { name: 'marine', colors: ['#0B2545', '#1D4E89'], text: 'Bleu marine, barre latérale à droite.' },
+    { name: 'ardoise', colors: ['#2F3E46', '#52616B'], text: 'Gris ardoise, photo carrée.' },
+    { name: 'sapin', colors: ['#1B4332', '#2D6A4F'], text: 'Vert sapin, cartes sans fond.' },
+    { name: 'petrole', colors: ['#0F4C5C', '#1F7A8C'], text: 'Bleu pétrole, dates en pastilles.' },
+    { name: 'prune', colors: ['#4A1942', '#7B2D6B'], text: 'Prune, titres en Poppins.' },
+    { name: 'anthracite-cuivre', colors: ['#2b2b2b', '#C9733A'], text: 'Anthracite et accents cuivrés.' },
+    { name: 'frise', colors: ['#6E0F12', '#f7eef0'], text: 'Expériences sur une ligne de temps.' },
+    { name: 'nuit', colors: ['#17131a', '#E9B8A6'], text: 'Mode sombre, idéal à l\'écran.' },
+    { name: 'editorial', colors: ['#efe7dd', '#6E0F12'], text: 'Esprit magazine, photo noir et blanc.' },
+    { name: 'affiche', colors: ['#151113', '#A4162F'], text: 'Typographie XXL, compétences en étiquettes.' },
+    { name: 'epure', colors: ['#ececec', '#6E0F12'], text: 'Style suisse, sobre et aéré.' },
+  ];
+
+  readonly faqs: Faq[] = [
+    {
+      q: 'Mon CV fait deux pages, comment le ramener à une seule ?',
+      a: 'L\'application réduit d\'abord la taille du texte (jusqu\'à 80 %). Si ça ne suffit pas, elle passe sur deux pages. '
+        + 'Pour revenir à une page, décochez « Visible » sur les puces ou expériences les moins utiles : elles restent dans le projet '
+        + 'mais disparaissent du CV.',
+    },
+    {
+      q: 'Une partie de mon CV n\'apparaît pas.',
+      a: 'Au-delà de deux pages pleines, la fin du contenu est coupée. Masquez des éléments (case « Visible ») ou raccourcissez les textes. '
+        + 'Vérifiez aussi que l\'élément concerné n\'est pas déjà masqué dans l\'éditeur.',
+    },
+    {
+      q: 'Le bouton « PDF (serveur) » est grisé.',
+      a: 'Le service de génération PDF ne répond pas. Utilisez « Imprimer (navigateur) » : destination « Enregistrer au format PDF », '
+        + 'marges « Aucune », option « Graphiques d\'arrière-plan » cochée. Le résultat est identique.',
+    },
+    {
+      q: 'L\'aperçu ne change pas après une modification.',
+      a: 'Dans l\'éditeur, l\'aperçu se met à jour une demi-seconde après la dernière frappe. Dans l\'onglet Générer, c\'est le contenu '
+        + 'enregistré qui est affiché : pensez à « Enregistrer » dans l\'éditeur.',
+    },
+    {
+      q: 'L\'import refuse mon JSON.',
+      a: 'Lisez la liste des erreurs : chacune indique l\'élément concerné (« Expérience 3 : date de début manquante »). '
+        + 'Corrigez directement dans la zone de texte, ou copiez les erreurs dans Claude en lui demandant de corriger son JSON.',
+    },
+    {
+      q: 'J\'ai été renvoyé vers l\'écran de connexion.',
+      a: 'La session expire après 8 heures sans utilisation. Reconnectez-vous : vous revenez sur la page où vous étiez. '
+        + 'Les modifications non enregistrées de l\'éditeur sont perdues : enregistrez régulièrement.',
+    },
+    {
+      q: 'Comment revenir à une ancienne version de mon CV ?',
+      a: 'Onglet Versions → « Restaurer » sur la version voulue. Le contenu actuel est d\'abord sauvegardé automatiquement '
+        + 'dans une version « Avant restauration de … » : rien n\'est jamais perdu.',
+    },
+    {
+      q: 'Puis-je utiliser le CV de quelqu\'un d\'autre ?',
+      a: 'Oui, l\'import fonctionne avec n\'importe quel CV. Demandez simplement l\'accord de la personne, puisque son CV est transmis '
+        + 'à l\'IA pour l\'extraction. Les rubriques absentes du format (centres d\'intérêt, projets personnels…) ne sont pas importées.',
+    },
+  ];
+
+  readonly active = signal('demarrer');
+  readonly openFaq = signal<number | null>(0);
+  private observer?: IntersectionObserver;
+
+  ngOnInit(): void {
+    // La page est publique : on vérifie quand même la session pour afficher la bonne barre du haut.
+    this.auth.check().subscribe();
+  }
+
+  ngAfterViewInit(): void {
+    const root = this.host.nativeElement as HTMLElement;
+    this.observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length) {
+          this.active.set(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-90px 0px -60% 0px' },
+    );
+    root.querySelectorAll('section.chapter').forEach((s) => this.observer!.observe(s));
+
+    // Aide contextuelle des onglets : /guide#editeur ouvre directement la bonne section
+    const hash = decodeURIComponent(location.hash.replace('#', ''));
+    if (hash && this.sections.some((s) => s.id === hash)) {
+      setTimeout(() => this.goTo(hash), 50);
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.observer?.disconnect();
+  }
+
+  goTo(id: string, event?: Event): void {
+    event?.preventDefault();
+    const target = (this.host.nativeElement as HTMLElement).querySelector('#' + id);
+    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    history.replaceState(null, '', '/guide#' + id);
+    this.active.set(id);
+  }
+
+  toggleFaq(index: number): void {
+    this.openFaq.set(this.openFaq() === index ? null : index);
+  }
+
+  /** PDF du guide : impression du navigateur (la mise en page d'impression masque menus et boutons). */
+  print(): void {
+    window.print();
+  }
+}
