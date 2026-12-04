@@ -152,7 +152,7 @@
       <div class="stack">
         <div class="layer">
           <span class="layer-name">Interface</span>
-          <span class="chip">Angular 22</span><span class="chip">TypeScript 6</span><span class="chip">Angular Material</span><span class="chip">signals · zoneless</span>
+          <span class="chip">Angular 22</span><span class="chip">TypeScript 6</span><span class="chip">Angular Material</span><span class="chip">signals · zoneless</span><span class="chip">PWA (iPhone)</span>
         </div>
         <div class="layer">
           <span class="layer-name">API</span>
@@ -188,6 +188,12 @@
         <mat-icon>layers</mat-icon>
         <p><b>Une seule image</b> : l'interface Angular compilée est copiée dans le jar Spring Boot, qui sert à la fois
           les pages et l'API sur le port 8080.</p>
+      </div>
+      <div class="callout info">
+        <mat-icon>phone_iphone</mat-icon>
+        <p><b>PWA</b> : <code>manifest.webmanifest</code>, icônes et service worker (<code>public/sw.js</code>) rendent le
+          site installable sur l'iPhone sans App Store (Safari → « Sur l'écran d'accueil »). L'appli installée démarre sur
+          l'interface mobile <code>/m</code>. Le service worker ne met en cache que l'interface, jamais <code>/api</code>.</p>
       </div>
     </section>
 

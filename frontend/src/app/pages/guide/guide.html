@@ -29,7 +29,7 @@
           <mat-icon>download</mat-icon> Télécharger en PDF
         </button>
         <a mat-stroked-button class="ghost" [href]="'/guide#android'" (click)="goTo('android', $event)">
-          <mat-icon>android</mat-icon> Application Android
+          <mat-icon>smartphone</mat-icon> Sur votre téléphone
         </a>
       </div>
     </div>
@@ -415,8 +415,12 @@
         </div>
       </header>
 
-      <p class="lead">Une application <b>Android</b> est disponible. Elle ne passe pas par le Play Store : on la télécharge
-        directement sous forme de fichier <code>.apk</code>.</p>
+      <p class="lead">Deux façons d'avoir vos CV dans la poche : une application <b>Android</b> à télécharger
+        (fichier <code>.apk</code>, sans passer par le Play Store), et pour l'<b>iPhone</b> l'application web elle-même,
+        à ajouter sur l'écran d'accueil. Dans les deux cas : vos CV, les retouches rapides (titre, accroche, disponibilité,
+        cases « Visible ») et le PDF à partager.</p>
+
+      <h3 class="sub-title"><mat-icon>android</mat-icon> Android</h3>
 
       <div class="android">
         <div class="qr-card">
@@ -463,6 +467,50 @@
           <mat-icon>gpp_maybe</mat-icon>
           <p>Google Play Protect peut afficher un avertissement pour une application installée hors du Play Store.
             Elle provient du dépôt GitHub du projet : vous pouvez choisir « Installer quand même ».</p>
+        </div>
+      </div>
+      <h3 class="sub-title" id="iphone"><mat-icon>phone_iphone</mat-icon> iPhone</h3>
+      <p>Pas d'App Store ni de compte Apple : l'application web s'installe comme une application, avec son icône
+        sur l'écran d'accueil, et s'ouvre en plein écran.</p>
+
+      <div class="steps">
+        <div class="step">
+          <span class="step-num">1</span>
+          <div>
+            <h3>Ouvrir le site dans Safari</h3>
+            <p>Sur l'iPhone, ouvrez <code>{{ siteUrl }}</code> dans <b>Safari</b> (l'ajout à l'écran d'accueil
+              ne se fait que depuis Safari).</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-num">2</span>
+          <div>
+            <h3>Sur l'écran d'accueil</h3>
+            <p>Touchez le bouton <b>Partager</b> <mat-icon class="inline-icon">ios_share</mat-icon>, puis
+              <span class="ui-btn">Sur l'écran d'accueil</span> et <span class="ui-btn primary">Ajouter</span>.</p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-num">3</span>
+          <div>
+            <h3>Ouvrir et se connecter</h3>
+            <p>Touchez l'icône <b>Job Tracker</b>, puis connectez-vous une première fois : l'application installée
+              ne partage pas la connexion de Safari.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="callout tip">
+          <mat-icon>ios_share</mat-icon>
+          <p><b>Le PDF :</b> touchez <span class="ui-btn primary">Générer le PDF</span>, puis <span class="ui-btn">Partager</span>
+            pour l'envoyer par Mail, WhatsApp… ou <b>Enregistrer dans Fichiers</b>.</p>
+        </div>
+        <div class="callout info">
+          <mat-icon>update</mat-icon>
+          <p><b>Mises à jour automatiques :</b> rien à réinstaller, l'application installée affiche toujours la dernière
+            version déployée. Sur Android, Chrome propose aussi « Ajouter à l'écran d'accueil » si vous préférez
+            cette version à l'APK.</p>
         </div>
       </div>
     </section>
