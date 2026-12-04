@@ -16,7 +16,10 @@ class ApiException(val status: Int, message: String, val errors: List<String> = 
 
 data class Project(val id: Long, val name: String, val owner: String?, val hasContent: Boolean, val versionCount: Long)
 
-data class Template(val name: String, val label: String, val description: String)
+data class Template(val name: String, val label: String, val description: String, val color: String?)
+
+/** Groupe de modèles (thème), tel que renvoyé par GET /api/templates/groups. */
+data class TemplateGroup(val id: String, val label: String, val description: String, val templates: List<Template>)
 
 data class Pdf(val filename: String, val bytes: ByteArray)
 
@@ -68,11 +71,29 @@ class Api(baseUrl: String) {
     suspend fun saveCv(projectId: Long, cv: JSONObject): JSONObject =
         JSONObject(text("PUT", "/api/projects/$projectId/cv", cv.toString().toByteArray(), JSON))
 
-    suspend fun templates(): List<Template> {
-        val array = JSONArray(text("GET", "/api/templates"))
+    /**
+     * Modèles rangés par thème. Repli sur la liste à plat (un seul groupe) si le serveur
+     * ne connaît pas encore /api/templates/groups (ancienne version du backend).
+     */
+    suspend fun templateGroups(): List<TemplateGroup> = try {
+        val array = JSONArray(text("GET", "/api/templates/groups"))
+        (0 until array.length()).map { i ->
+            val g = array.getJSONObject(i)
+            TemplateGroup(g.optString("id"), g.optString("label"), g.optString("description"), templateList(g.optJSONArray("templates")))
+        }.filter { it.templates.isNotEmpty() }
+    } catch (e: ApiException) {
+        if (e.status == 401 || e.status == 0) throw e
+        listOf(TemplateGroup("tous", "Modèles", "", templateList(JSONArray(text("GET", "/api/templates")))))
+    }
+
+    private fun templateList(array: JSONArray?): List<Template> {
+        if (array == null) return emptyList()
         return (0 until array.length()).map { i ->
             val o = array.getJSONObject(i)
-            Template(o.optString("name"), o.optString("label"), o.optString("description"))
+            Template(
+                o.optString("name"), o.optString("label"), o.optString("description"),
+                if (o.isNull("color")) null else o.optString("color").takeIf { it.isNotBlank() },
+            )
         }
     }
 

@@ -33,8 +33,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     var projects by mutableStateOf<List<Project>>(emptyList())
         private set
-    var templates by mutableStateOf<List<Template>>(emptyList())
+    var templateGroups by mutableStateOf<List<TemplateGroup>>(emptyList())
         private set
+    val templates: List<Template> get() = templateGroups.flatMap { it.templates }
     var template by mutableStateOf(prefs.getString("template", "") ?: "")
     var draft by mutableStateOf<Draft?>(null)
         private set
@@ -63,7 +64,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun open(project: Project) = action {
         val client = requireApi()
         val json = client.cv(project.id) ?: throw ApiException(204, "Ce projet n'a pas encore de CV (import à faire depuis l'appli web)")
-        if (templates.isEmpty()) templates = client.templates()
+        templateGroups = client.templateGroups() // rechargé à chaque ouverture : nouveaux modèles visibles sans relancer l'appli
         if (templates.none { it.name == template }) template = templates.firstOrNull()?.name ?: ""
         draft = Draft(json)
         lastPdf = null

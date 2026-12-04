@@ -7,6 +7,7 @@ Client mobile minimal de l'API jobtracker : connexion, choix d'un CV déjà impo
 - **Mes CV** : projets qui ont déjà un contenu (l'import se fait depuis l'appli web).
 - **Édition** : titre, accroche, disponibilité ; cases « Visible » des expériences et de leurs puces, des compétences, des langues et des formations. Le reste du `cv.json` est conservé tel quel.
 - **Enregistrer** : `PUT /api/projects/{id}/cv` (erreurs de validation affichées).
+- **Modèle** : choisi dans un arbre par thème (`GET /api/templates/groups`, repli sur `/api/templates` si le serveur est plus ancien), avec la pastille de couleur de chaque modèle.
 - **Générer le PDF** : `POST /api/projects/{id}/render/{template}/pdf` avec le brouillon (pas besoin d'enregistrer). Le PDF est copié dans **Téléchargements**, ouvert, et peut être partagé.
 
 ## Technique

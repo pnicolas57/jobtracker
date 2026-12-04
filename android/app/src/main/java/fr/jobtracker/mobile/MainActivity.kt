@@ -7,6 +7,13 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,8 +42,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -308,28 +313,15 @@ private fun EditorScreen(vm: AppViewModel, project: Project, snackbar: SnackbarH
 
 @Composable
 private fun EditorActions(vm: AppViewModel) {
-    var menu by remember { mutableStateOf(false) }
+    var picker by remember { mutableStateOf(false) }
     Surface(tonalElevation = 3.dp, shadowElevation = 8.dp) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box {
-                OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth()) {
-                    val current = vm.templates.firstOrNull { it.name == vm.template }
-                    Text("Modèle : " + (current?.label ?: vm.template), Modifier.weight(1f), maxLines = 1)
-                    Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
-                }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    vm.templates.forEach { t ->
-                        DropdownMenuItem(
-                            text = {
-                                Column {
-                                    Text(t.label, fontWeight = if (t.name == vm.template) FontWeight.Bold else FontWeight.Normal)
-                                    if (t.description.isNotBlank()) Text(t.description, style = MaterialTheme.typography.bodySmall, maxLines = 2)
-                                }
-                            },
-                            onClick = { vm.chooseTemplate(t.name); menu = false },
-                        )
-                    }
-                }
+            val current = vm.templates.firstOrNull { it.name == vm.template }
+            OutlinedButton(onClick = { picker = true }, enabled = vm.templateGroups.isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
+                ColorDot(current?.color)
+                Spacer(Modifier.width(8.dp))
+                Text("Modèle : " + (current?.label ?: vm.template), Modifier.weight(1f), maxLines = 1)
+                Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = vm::save, enabled = !vm.busy, modifier = Modifier.weight(1f)) { Text("Enregistrer") }
@@ -339,6 +331,88 @@ private fun EditorActions(vm: AppViewModel) {
             }
         }
     }
+    if (picker) {
+        TemplatePicker(vm.templateGroups, vm.template, onDismiss = { picker = false }) {
+            vm.chooseTemplate(it)
+            picker = false
+        }
+    }
+}
+
+/** Choix du modèle : arbre des thèmes (le thème du modèle actuel est ouvert), comme dans l'appli web. */
+@Composable
+private fun TemplatePicker(groups: List<TemplateGroup>, selected: String, onDismiss: () -> Unit, onSelect: (String) -> Unit) {
+    val single = groups.size == 1
+    var open by remember {
+        mutableStateOf(setOfNotNull(groups.firstOrNull { g -> g.templates.any { it.name == selected } }?.id))
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Choisir un modèle") },
+        text = {
+            LazyColumn {
+                groups.forEach { group ->
+                    val expanded = single || group.id in open
+                    if (!single) {
+                        item(key = "g-" + group.id) {
+                            Row(
+                                Modifier.fillMaxWidth()
+                                    .clickable { open = if (expanded) open - group.id else open + group.id }
+                                    .padding(vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(group.label, style = MaterialTheme.typography.titleSmall, color = Grenat, fontWeight = FontWeight.Bold)
+                                    if (group.description.isNotBlank()) {
+                                        Text(group.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                                    }
+                                }
+                                Text("${group.templates.size}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Icon(
+                                    if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                                    contentDescription = if (expanded) "Replier" else "Déplier",
+                                )
+                            }
+                            HorizontalDivider()
+                        }
+                    }
+                    if (expanded) {
+                        items(group.templates, key = { "t-" + it.name }) { t ->
+                            val isSelected = t.name == selected
+                            Row(
+                                Modifier.fillMaxWidth()
+                                    .clickable { onSelect(t.name) }
+                                    .padding(start = if (single) 0.dp else 12.dp, top = 8.dp, bottom = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                ColorDot(t.color)
+                                Spacer(Modifier.width(12.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(t.label, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal)
+                                    if (t.description.isNotBlank()) {
+                                        Text(t.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                                    }
+                                }
+                                if (isSelected) Icon(Icons.Filled.Check, contentDescription = "Modèle actuel", tint = Grenat)
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Fermer") } },
+    )
+}
+
+/** Pastille de la couleur principale du modèle (champ « color » de l'API). */
+@Composable
+private fun ColorDot(hex: String?) {
+    val color = remember(hex) {
+        // #abc → #aabbcc (parseColor n'accepte pas la forme courte)
+        val full = if (hex != null && hex.length == 4) "#" + hex.drop(1).map { "$it$it" }.joinToString("") else hex
+        runCatching { Color(android.graphics.Color.parseColor(full)) }.getOrDefault(Color.LightGray)
+    }
+    Box(Modifier.size(16.dp).clip(CircleShape).background(color))
 }
 
 @Composable
