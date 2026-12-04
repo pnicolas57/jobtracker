@@ -42,11 +42,17 @@ server:
         name: JOBTRACKER_SESSION
         http-only: true
         same-site: strict
-        # Mettre à true derrière un proxy HTTPS (variable SESSION_COOKIE_SECURE)
+        # Laisser à false, même derrière le proxy HTTPS (Caddy) : Tomcat ajoute de lui-même
+        # l'attribut Secure quand la requête arrive en HTTPS (voir forward-headers-strategy),
+        # et l'accès direct en HTTP sur le réseau local (http://192.168.1.178:8080) reste possible.
+        # true = cookie envoyé uniquement en HTTPS (la connexion en HTTP échouerait alors).
         secure: ${SESSION_COOKIE_SECURE:false}
   compression:
     enabled: true
     mime-types: text/html,text/css,application/javascript,application/json
+  # Derrière Caddy (HTTPS) : Tomcat lit X-Forwarded-Proto / X-Forwarded-For envoyés par le proxy
+  # (adresses privées 10.x, 172.16-31.x, 192.168.x considérées comme proxys de confiance),
+  # donc l'appli sait que la requête d'origine est en HTTPS (redirections, cookie Secure).
   forward-headers-strategy: native
 
 app:
