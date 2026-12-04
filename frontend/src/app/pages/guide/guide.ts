@@ -18,6 +18,12 @@ interface TemplateCard {
   text: string;
 }
 
+interface TemplateFamily {
+  label: string;
+  text: string;
+  templates: TemplateCard[];
+}
+
 interface Faq {
   q: string;
   a: string;
@@ -46,28 +52,66 @@ export class GuidePage implements OnInit, AfterViewInit, OnDestroy {
     { id: 'editeur', title: 'Modifier le contenu', icon: 'edit_note' },
     { id: 'versions', title: 'Les versions', icon: 'history' },
     { id: 'generer', title: 'Générer le CV', icon: 'picture_as_pdf' },
-    { id: 'templates', title: 'Les 15 modèles', icon: 'palette' },
+    { id: 'templates', title: 'Les modèles', icon: 'palette' },
     { id: 'android', title: 'Sur votre téléphone', icon: 'smartphone' },
     { id: 'faq', title: 'Questions fréquentes', icon: 'help' },
   ];
 
-  readonly templates: TemplateCard[] = [
-    { name: 'grenat', colors: ['#6E0F12', '#8B1538'], text: 'Le modèle d\'origine : en-tête et barre latérale grenat.' },
-    { name: 'grenat-clair', colors: ['#f3e3e6', '#8B1538'], text: 'Version claire : en-tête blanc, barre latérale rosée.' },
-    { name: 'grenat-serif', colors: ['#6E0F12', '#f3e6e8'], text: 'Titres à empattements, plus classique.' },
-    { name: 'lorraine', colors: ['#6E0F12', '#E3A82B'], text: 'Grenat et or mirabelle.' },
-    { name: 'marine', colors: ['#0B2545', '#1D4E89'], text: 'Bleu marine, barre latérale à droite.' },
-    { name: 'ardoise', colors: ['#2F3E46', '#52616B'], text: 'Gris ardoise, photo carrée.' },
-    { name: 'sapin', colors: ['#1B4332', '#2D6A4F'], text: 'Vert sapin, cartes sans fond.' },
-    { name: 'petrole', colors: ['#0F4C5C', '#1F7A8C'], text: 'Bleu pétrole, dates en pastilles.' },
-    { name: 'prune', colors: ['#4A1942', '#7B2D6B'], text: 'Prune, titres en Poppins.' },
-    { name: 'anthracite-cuivre', colors: ['#2b2b2b', '#C9733A'], text: 'Anthracite et accents cuivrés.' },
-    { name: 'frise', colors: ['#6E0F12', '#f7eef0'], text: 'Expériences sur une ligne de temps.' },
-    { name: 'nuit', colors: ['#17131a', '#E9B8A6'], text: 'Mode sombre, idéal à l\'écran.' },
-    { name: 'editorial', colors: ['#efe7dd', '#6E0F12'], text: 'Esprit magazine, photo noir et blanc.' },
-    { name: 'affiche', colors: ['#151113', '#A4162F'], text: 'Typographie XXL, compétences en étiquettes.' },
-    { name: 'epure', colors: ['#ececec', '#6E0F12'], text: 'Style suisse, sobre et aéré.' },
+  /** Reflète groupes.txt et l'en-tête « Groupe : » des templates (côté serveur). */
+  readonly templateFamilies: TemplateFamily[] = [
+    {
+      label: 'Grenat, le modèle d\'origine',
+      text: 'Le CV d\'origine et ses variantes les plus proches.',
+      templates: [
+        { name: 'grenat', colors: ['#6E0F12', '#8B1538'], text: 'Le modèle d\'origine : en-tête et barre latérale grenat.' },
+        { name: 'grenat-clair', colors: ['#f3e3e6', '#8B1538'], text: 'Version claire : en-tête blanc, barre latérale rosée.' },
+        { name: 'grenat-serif', colors: ['#6E0F12', '#f3e6e8'], text: 'Titres à empattements, plus classique.' },
+        { name: 'lorraine', colors: ['#6E0F12', '#E3A82B'], text: 'Grenat et or mirabelle.' },
+      ],
+    },
+    {
+      label: 'Autres couleurs',
+      text: 'La même mise en page, dans d\'autres teintes.',
+      templates: [
+        { name: 'marine', colors: ['#0B2545', '#1D4E89'], text: 'Bleu marine, barre latérale à droite.' },
+        { name: 'ardoise', colors: ['#2F3E46', '#52616B'], text: 'Gris ardoise, photo carrée.' },
+        { name: 'sapin', colors: ['#1B4332', '#2D6A4F'], text: 'Vert sapin, cartes sans fond.' },
+        { name: 'petrole', colors: ['#0F4C5C', '#1F7A8C'], text: 'Bleu pétrole, dates en pastilles.' },
+        { name: 'prune', colors: ['#4A1942', '#7B2D6B'], text: 'Prune, titres en Poppins.' },
+        { name: 'anthracite-cuivre', colors: ['#2b2b2b', '#C9733A'], text: 'Anthracite et accents cuivrés.' },
+      ],
+    },
+    {
+      label: 'Sobres et épurés',
+      text: 'Beaucoup de blanc et une lecture rapide : tous secteurs, banque et finance.',
+      templates: [
+        { name: 'epure', colors: ['#ececec', '#6E0F12'], text: 'Style suisse, sobre et aéré.' },
+        { name: 'prestige', colors: ['#2b2b2b', '#b08d57'], text: 'Ivoire, anthracite et filets or. Idéal banque et finance.' },
+        { name: 'colonne', colors: ['#6E0F12', '#f3e6e8'], text: 'Une seule colonne, compétences en bandeau. Très lisible.' },
+      ],
+    },
+    {
+      label: 'Tech et ingénierie',
+      text: 'Pour les profils techniques : code, architecture, parcours en frise.',
+      templates: [
+        { name: 'terminal', colors: ['#221a1e', '#8B1538'], text: 'Police de code, barre latérale façon IDE.' },
+        { name: 'blueprint', colors: ['#1d3557', '#e8eef5'], text: 'Plan d\'architecte : papier quadrillé, cartouches.' },
+        { name: 'frise', colors: ['#6E0F12', '#f7eef0'], text: 'Expériences sur une ligne de temps.' },
+      ],
+    },
+    {
+      label: 'Créatifs',
+      text: 'Plus audacieux, pour se démarquer.',
+      templates: [
+        { name: 'affiche', colors: ['#151113', '#A4162F'], text: 'Typographie XXL, compétences en étiquettes.' },
+        { name: 'editorial', colors: ['#efe7dd', '#6E0F12'], text: 'Esprit magazine, photo noir et blanc.' },
+        { name: 'nuit', colors: ['#17131a', '#E9B8A6'], text: 'Mode sombre, idéal à l\'écran.' },
+        { name: 'studio', colors: ['#8B1538', '#e2725b'], text: 'Esprit start-up : cartes arrondies, dégradés doux.' },
+      ],
+    },
   ];
+
+  readonly templateCount = this.templateFamilies.reduce((n, f) => n + f.templates.length, 0);
 
   readonly faqs: Faq[] = [
     {

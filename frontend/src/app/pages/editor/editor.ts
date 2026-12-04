@@ -28,10 +28,11 @@ import {
   ExperienceData,
   LanguageData,
   SkillCategoryData,
-  TemplateInfo,
+  TemplateGroup,
   editable,
 } from '../../core/models';
 import { NotifyService } from '../../core/notify.service';
+import { TemplateChoice } from '../../core/template-choice';
 import { CvPreview } from '../../shared/cv-preview';
 import { ProjectContext } from '../project/project-context';
 
@@ -52,6 +53,7 @@ export class EditorPage implements OnInit, HasUnsavedChanges {
   protected readonly ctx = inject(ProjectContext);
   private readonly notify = inject(NotifyService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly choice = inject(TemplateChoice);
 
   readonly contractTypes = CONTRACT_TYPES;
   readonly educationTypes = EDUCATION_TYPES;
@@ -65,8 +67,9 @@ export class EditorPage implements OnInit, HasUnsavedChanges {
   readonly saving = signal(false);
   readonly errors = signal<string[]>([]);
 
-  readonly templates = signal<TemplateInfo[]>([]);
-  template = 'grenat';
+  readonly templateGroups = signal<TemplateGroup[]>([]);
+  /** Modèle de l'aperçu : partagé avec l'onglet Générer (TemplateChoice). */
+  template = this.choice.current();
   zoom = 0.6;
   readonly previewHtml = signal<string | null>(null);
   readonly previewLoading = signal(false);
@@ -97,7 +100,7 @@ export class EditorPage implements OnInit, HasUnsavedChanges {
         }
       });
 
-    this.api.templates().subscribe((list) => this.templates.set(list));
+    this.api.templateGroups().subscribe((groups) => this.templateGroups.set(groups));
     this.load();
   }
 
@@ -130,6 +133,11 @@ export class EditorPage implements OnInit, HasUnsavedChanges {
   changed(): void {
     this.dirty.set(true);
     this.previewRequests.next();
+  }
+
+  templateChanged(name: string): void {
+    this.choice.set(name);
+    this.refreshPreview();
   }
 
   refreshPreview(): void {

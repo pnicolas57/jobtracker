@@ -5,6 +5,7 @@ import {
   CvDocument,
   ImportResult,
   ProjectSummary,
+  TemplateGroup,
   TemplateInfo,
   ValidationResult,
   VersionSummary,
@@ -135,6 +136,11 @@ export class ApiService {
   // ----------------------------------------------------------------- rendu
   templates(): Observable<TemplateInfo[]> {
     return this.http.get<TemplateInfo[]>('/api/templates');
+  }
+
+  /** Modèles rangés par groupe, dans l'ordre d'affichage. */
+  templateGroups(): Observable<TemplateGroup[]> {
+    return this.http.get<TemplateGroup[]>('/api/templates/groups');
   }
 
   pdfStatus(): Observable<{ available: boolean }> {

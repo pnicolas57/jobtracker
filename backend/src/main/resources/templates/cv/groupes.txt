@@ -1,0 +1,9 @@
+# Groupes de modèles de CV, dans l'ordre d'affichage (onglet Générer, éditeur, guide).
+# Format : identifiant | libellé | description
+# Chaque modèle déclare son groupe dans l'en-tête de son template.html : « Groupe : <identifiant> ».
+# Un modèle sans groupe connu est rangé dans « Autres modèles ».
+grenat | Grenat, le modèle d'origine | Le CV d'origine et ses variantes les plus proches.
+couleurs | Autres couleurs | La même mise en page, dans d'autres teintes.
+sobres | Sobres et épurés | Beaucoup de blanc et une lecture rapide : tous secteurs, banque et finance.
+tech | Tech et ingénierie | Pour les profils techniques : code, architecture, parcours en frise.
+creatifs | Créatifs | Plus audacieux, pour se démarquer.

@@ -32,9 +32,15 @@ public class RenderController {
     }
 
     @GetMapping("/api/templates")
-    @Operation(summary = "Templates disponibles (le template d'origine en premier)")
+    @Operation(summary = "Templates disponibles, groupe par groupe (le template d'origine en premier)")
     public List<TemplateRegistry.TemplateInfo> templates() {
         return templates.list();
+    }
+
+    @GetMapping("/api/templates/groups")
+    @Operation(summary = "Modèles rangés par groupe (arbre), dans l'ordre d'affichage")
+    public List<TemplateRegistry.TemplateGroup> templateGroups() {
+        return templates.groups();
     }
 
     @GetMapping("/api/templates/{name}/{file}")

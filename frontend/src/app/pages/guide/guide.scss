@@ -287,6 +287,11 @@ code { padding: 1px 6px; border-radius: 5px; background: var(--rose); color: var
 .muted-note { font-size: 14px; color: var(--soft); }
 
 /* Modèles */
+.tpl-family { margin: 0 0 18px; padding-left: 14px; border-left: 3px solid var(--line); }
+.tpl-family h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 2px; font-size: 15px;
+  mat-icon { color: var(--g2); font-size: 20px; width: 20px; height: 20px; } }
+.fam-count { padding: 0 8px; border-radius: 99px; background: var(--line); font-size: 12px; font-weight: 500; }
+.fam-text { margin: 0 0 10px; font-size: 13px; color: var(--soft); }
 .tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
 .tpl {
   display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: #fff;

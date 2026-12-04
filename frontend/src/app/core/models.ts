@@ -98,6 +98,16 @@ export interface TemplateInfo {
   label: string;
   description: string;
   color: string | null;
+  /** Identifiant du groupe (backend/src/main/resources/templates/cv/groupes.txt). */
+  group: string;
+}
+
+/** Nœud de l'arbre des modèles : un groupe et ses modèles. */
+export interface TemplateGroup {
+  id: string;
+  label: string;
+  description: string;
+  templates: TemplateInfo[];
 }
 
 export interface ImportStats {

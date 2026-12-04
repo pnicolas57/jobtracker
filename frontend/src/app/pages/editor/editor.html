@@ -339,11 +339,15 @@
       <div class="row preview-tools">
         <mat-form-field subscriptSizing="dynamic" class="tpl">
           <mat-label>Template</mat-label>
-          <mat-select [(ngModel)]="template" (ngModelChange)="refreshPreview()">
-            @for (t of templates(); track t.name) {
-              <mat-option [value]="t.name">
-                <span class="swatch" [style.background]="t.color ?? '#999'"></span> {{ t.label }}
-              </mat-option>
+          <mat-select [(ngModel)]="template" (ngModelChange)="templateChanged($event)">
+            @for (g of templateGroups(); track g.id) {
+              <mat-optgroup [label]="g.label">
+                @for (t of g.templates; track t.name) {
+                  <mat-option [value]="t.name">
+                    <span class="swatch" [style.background]="t.color ?? '#999'"></span> {{ t.label }}
+                  </mat-option>
+                }
+              </mat-optgroup>
             }
           </mat-select>
         </mat-form-field>

@@ -17,7 +17,7 @@
       <h1>Votre CV, de votre PDF à un document soigné en quelques minutes</h1>
       <p>
         Importez votre CV existant grâce à l'IA, ajustez-le dans l'éditeur, gardez une version par candidature
-        et générez-le dans 15 modèles, sur une ou deux pages.
+        et générez-le dans {{ templateCount }} modèles, sur une ou deux pages.
       </p>
       <div class="hero-actions no-print">
         @if (auth.user()) {
@@ -373,27 +373,35 @@
         <span class="chapter-icon"><mat-icon>palette</mat-icon></span>
         <div>
           <span class="chapter-num">Chapitre 7</span>
-          <h2>Les 15 modèles</h2>
+          <h2>Les {{ templateCount }} modèles, en {{ templateFamilies.length }} familles</h2>
         </div>
       </header>
 
-      <p class="lead">Tous partagent la même structure : vous pouvez changer de modèle à tout moment, le contenu ne bouge pas.</p>
+      <p class="lead">Tous partagent la même structure : vous pouvez changer de modèle à tout moment, le contenu ne bouge pas.
+        Dans l'onglet <b>Générer</b>, ils sont rangés par famille dans un arbre : cliquez sur une famille pour la déplier.</p>
 
-      <div class="tpl-grid">
-        @for (t of templates; track t.name) {
-          <div class="tpl">
-            <div class="tpl-thumb" [style.--a]="t.colors[0]" [style.--b]="t.colors[1]">
-              <span class="th-head"></span><span class="th-side"></span><span class="th-lines"></span>
-            </div>
-            <div class="tpl-text"><b>{{ t.name }}</b><small>{{ t.text }}</small></div>
+      @for (f of templateFamilies; track f.label) {
+        <div class="tpl-family">
+          <h3><mat-icon>folder_open</mat-icon> {{ f.label }} <span class="fam-count">{{ f.templates.length }}</span></h3>
+          <p class="fam-text">{{ f.text }}</p>
+          <div class="tpl-grid">
+            @for (t of f.templates; track t.name) {
+              <div class="tpl">
+                <div class="tpl-thumb" [style.--a]="t.colors[0]" [style.--b]="t.colors[1]">
+                  <span class="th-head"></span><span class="th-side"></span><span class="th-lines"></span>
+                </div>
+                <div class="tpl-text"><b>{{ t.name }}</b><small>{{ t.text }}</small></div>
+              </div>
+            }
           </div>
-        }
-      </div>
+        </div>
+      }
 
       <div class="callout tip">
         <mat-icon>lightbulb</mat-icon>
-        <p>Pour une candidature classique (banque, assurance, grand groupe), préférez <b>grenat</b>, <b>epure</b> ou
-          <b>marine</b>. <b>nuit</b> est superbe à l'écran mais consomme beaucoup d'encre si le recruteur l'imprime.</p>
+        <p>Pour une candidature classique (banque, assurance, grand groupe), préférez <b>grenat</b>, <b>epure</b>,
+          <b>prestige</b> ou <b>marine</b>. Pour un poste de développeur ou d'architecte, <b>terminal</b> et <b>blueprint</b>
+          font passer le message dès le premier coup d'œil. <b>nuit</b> est superbe à l'écran mais consomme beaucoup d'encre si le recruteur l'imprime.</p>
       </div>
     </section>
 
