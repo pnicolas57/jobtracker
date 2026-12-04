@@ -28,6 +28,9 @@
         <button mat-stroked-button class="ghost" (click)="print()">
           <mat-icon>download</mat-icon> Télécharger en PDF
         </button>
+        <a mat-stroked-button class="ghost" [href]="'/guide#android'" (click)="goTo('android', $event)">
+          <mat-icon>android</mat-icon> Application Android
+        </a>
       </div>
     </div>
 
@@ -394,12 +397,74 @@
       </div>
     </section>
 
-    <!-- ========================================================== 8. FAQ -->
+    <!-- ========================================================== 8. ANDROID -->
+    <section class="chapter" id="android">
+      <header class="chapter-head">
+        <span class="chapter-icon"><mat-icon>smartphone</mat-icon></span>
+        <div>
+          <span class="chapter-num">Chapitre 8</span>
+          <h2>Sur votre téléphone</h2>
+        </div>
+      </header>
+
+      <p class="lead">Une application <b>Android</b> est disponible. Elle ne passe pas par le Play Store : on la télécharge
+        directement sous forme de fichier <code>.apk</code>.</p>
+
+      <div class="android">
+        <div class="qr-card">
+          <img [src]="androidQr" alt="QR code du téléchargement de l'application Android" width="190" height="190">
+          <span>Scannez avec l'appareil photo du téléphone</span>
+          <a mat-flat-button class="apk-btn" [href]="androidApk"><mat-icon>download</mat-icon> Télécharger l'APK</a>
+        </div>
+
+        <div class="steps vertical">
+          <div class="step">
+            <span class="step-num">1</span>
+            <div>
+              <h3>Télécharger</h3>
+              <p>Scannez le QR code, ou ouvrez ce guide sur le téléphone et touchez « Télécharger l'APK ».
+                Le fichier s'appelle <code>jobtracker-cv.apk</code>.</p>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-num">2</span>
+            <div>
+              <h3>Autoriser l'installation</h3>
+              <p>À l'ouverture du fichier, Android demande d'autoriser votre navigateur à installer des applications :
+                acceptez (<b>Paramètres → Installer des applis inconnues</b>, selon le modèle du téléphone).</p>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-num">3</span>
+            <div>
+              <h3>Installer et ouvrir</h3>
+              <p>Touchez <span class="ui-btn primary">Installer</span>, puis <span class="ui-btn">Ouvrir</span>.
+                L'application apparaît ensuite avec les autres sur l'écran d'accueil.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="callout info">
+          <mat-icon>update</mat-icon>
+          <p><b>Toujours la dernière version :</b> le lien et le QR code pointent sur la dernière version publiée.
+            Pour mettre à jour, téléchargez à nouveau et installez par-dessus.</p>
+        </div>
+        <div class="callout warn">
+          <mat-icon>gpp_maybe</mat-icon>
+          <p>Google Play Protect peut afficher un avertissement pour une application installée hors du Play Store.
+            Elle provient du dépôt GitHub du projet : vous pouvez choisir « Installer quand même ».</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== 9. FAQ -->
     <section class="chapter" id="faq">
       <header class="chapter-head">
         <span class="chapter-icon"><mat-icon>help</mat-icon></span>
         <div>
-          <span class="chapter-num">Chapitre 8</span>
+          <span class="chapter-num">Chapitre 9</span>
           <h2>Questions fréquentes</h2>
         </div>
       </header>

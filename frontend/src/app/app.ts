@@ -5,6 +5,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthService } from './core/auth.service';
+import { ANDROID_APK_URL } from './core/links';
 
 @Component({
   selector: 'app-root',
@@ -17,6 +18,9 @@ import { AuthService } from './core/auth.service';
           <span>Job Tracker <small>· CV</small></span>
         </a>
         <span class="toolbar-spacer"></span>
+        <a mat-button [href]="androidApk" matTooltip="Télécharger l'application Android (APK)">
+          <mat-icon>android</mat-icon> Android
+        </a>
         <a mat-button routerLink="/guide" matTooltip="Guide d'utilisation">
           <mat-icon>help_outline</mat-icon> Guide
         </a>
@@ -47,6 +51,9 @@ import { AuthService } from './core/auth.service';
   `,
 })
 export class App {
+  /** Dernière version de l'application Android (release GitHub « android-latest »). */
+  protected readonly androidApk = ANDROID_APK_URL;
+
   protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 

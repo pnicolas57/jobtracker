@@ -300,6 +300,18 @@ code { padding: 1px 6px; border-radius: 5px; background: var(--rose); color: var
   .th-lines { position: absolute; left: 38%; right: 8%; top: 30%; bottom: 8%; background: repeating-linear-gradient(#ddd 0 2px, transparent 2px 6px); }
 }
 
+/* Application Android */
+.android { display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: start; margin-bottom: 6px; }
+.qr-card {
+  display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+  padding: 18px; border-radius: 18px; border: 1px solid var(--line);
+  background: linear-gradient(180deg, #fff 0%, #fbf3f4 100%);
+  img { border-radius: 10px; border: 1px solid var(--line); background: #fff; }
+  span { font-size: 12.5px; color: var(--soft); }
+  .apk-btn { --mat-button-filled-container-color: var(--g1); }
+}
+.steps.vertical { grid-template-columns: 1fr; margin-bottom: 0; }
+
 /* FAQ en accordéon */
 .faq { display: flex; flex-direction: column; gap: 8px; }
 .faq-item { border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden; }
@@ -326,7 +338,7 @@ code { padding: 1px 6px; border-radius: 5px; background: var(--rose); color: var
   .hero-inner, .layout { grid-template-columns: 1fr; }
   .toc { display: none; }
   .steps, .features { grid-template-columns: 1fr 1fr; }
-  .mock, .grid-2, .editor-map { grid-template-columns: 1fr; }
+  .mock, .grid-2, .editor-map, .android { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
   .hero h1 { font-size: 26px; }
@@ -351,4 +363,6 @@ code { padding: 1px 6px; border-radius: 5px; background: var(--rose); color: var
   }
   .faq-a { grid-template-rows: 1fr; > p { padding-bottom: 12px; } }
   .faq-q mat-icon { display: none; }
+  .qr-card .apk-btn { display: none; }
+  .android, .qr-card { break-inside: avoid; }
 }

@@ -9,6 +9,7 @@ import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../core/auth.service';
 import { errorMessage } from '../../core/errors';
+import { ANDROID_APK_URL } from '../../core/links';
 
 @Component({
   selector: 'app-login',
@@ -37,6 +38,7 @@ import { errorMessage } from '../../core/errors';
             <button mat-flat-button type="submit" [disabled]="busy() || !username || !password">Se connecter</button>
           </form>
           <a class="guide-link" routerLink="/guide"><mat-icon>menu_book</mat-icon> Découvrir l'application : guide d'utilisation</a>
+          <a class="guide-link android-link" [href]="androidApk"><mat-icon>android</mat-icon> Application Android (APK)</a>
         </mat-card-content>
       </mat-card>
     </div>
@@ -50,6 +52,7 @@ import { errorMessage } from '../../core/errors';
                   font-size: 13px; color: var(--grenat); text-decoration: none; }
     .guide-link:hover { text-decoration: underline; }
     .guide-link mat-icon { font-size: 18px; width: 18px; height: 18px; }
+    .android-link { margin-top: 8px; }
   `,
 })
 export class LoginPage {
@@ -58,6 +61,8 @@ export class LoginPage {
 
   /** URL à rouvrir après connexion (paramètre ?retour=). */
   readonly retour = input<string>();
+
+  protected readonly androidApk = ANDROID_APK_URL;
 
   username = '';
   password = '';

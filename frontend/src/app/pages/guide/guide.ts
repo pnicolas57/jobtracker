@@ -4,6 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
+import { ANDROID_APK_URL, ANDROID_QR_IMAGE } from '../../core/links';
 
 interface GuideSection {
   id: string;
@@ -34,6 +35,8 @@ interface Faq {
 })
 export class GuidePage implements OnInit, AfterViewInit, OnDestroy {
   protected readonly auth = inject(AuthService);
+  protected readonly androidApk = ANDROID_APK_URL;
+  protected readonly androidQr = ANDROID_QR_IMAGE;
   private readonly host = inject(ElementRef<HTMLElement>);
 
   readonly sections: GuideSection[] = [
@@ -44,6 +47,7 @@ export class GuidePage implements OnInit, AfterViewInit, OnDestroy {
     { id: 'versions', title: 'Les versions', icon: 'history' },
     { id: 'generer', title: 'Générer le CV', icon: 'picture_as_pdf' },
     { id: 'templates', title: 'Les 15 modèles', icon: 'palette' },
+    { id: 'android', title: 'Sur votre téléphone', icon: 'smartphone' },
     { id: 'faq', title: 'Questions fréquentes', icon: 'help' },
   ];
 
