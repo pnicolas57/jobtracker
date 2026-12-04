@@ -1,0 +1,21 @@
+# Application Android « Job Tracker CV »
+
+Client mobile minimal de l'API jobtracker : connexion, choix d'un CV déjà importé, retouches, PDF.
+
+## Fonctions
+- **Connexion** : adresse du serveur (par défaut `http://192.168.1.178:8080`), identifiant, mot de passe (jamais enregistré).
+- **Mes CV** : projets qui ont déjà un contenu (l'import se fait depuis l'appli web).
+- **Édition** : titre, accroche, disponibilité ; cases « Visible » des expériences et de leurs puces, des compétences, des langues et des formations. Le reste du `cv.json` est conservé tel quel.
+- **Enregistrer** : `PUT /api/projects/{id}/cv` (erreurs de validation affichées).
+- **Générer le PDF** : `POST /api/projects/{id}/render/{template}/pdf` avec le brouillon (pas besoin d'enregistrer). Le PDF est copié dans **Téléchargements**, ouvert, et peut être partagé.
+
+## Technique
+- Kotlin 2.1, Jetpack Compose (Material 3), Android 10 minimum (API 29), cible API 35.
+- Aucune bibliothèque réseau : `HttpURLConnection` + `CookieManager` (cookie de session `JOBTRACKER_SESSION`), `org.json` pour garder le `cv.json` intact.
+- HTTP non chiffré autorisé (`res/xml/network_security_config.xml`) : réseau local, ou VPN de la Freebox hors de la maison.
+- Signature : `app/debug.keystore` (clé de debug, mot de passe standard `android`) versionnée pour que chaque nouvel APK s'installe par-dessus le précédent.
+
+## Construction
+- **GitHub Actions** (`.github/workflows/android.yml`) : à chaque push touchant `android/`, l'APK est publié dans la pré-version `android-latest` :
+  `https://github.com/pnicolas57/jobtracker/releases/download/android-latest/jobtracker-cv.apk`
+- **En local** : ouvrir le dossier `android/` dans Android Studio, puis *Build › Build APK(s)*.
