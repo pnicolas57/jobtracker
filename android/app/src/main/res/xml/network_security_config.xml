@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L'application jobtracker est servie en HTTP sur le réseau local (ou via le VPN de la Freebox) :
+     le trafic non chiffré est donc autorisé. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
