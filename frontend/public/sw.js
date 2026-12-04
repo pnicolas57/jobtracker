@@ -21,7 +21,7 @@ self.addEventListener('activate', (event) => {
 });
 
 const NEVER_CACHED = ['/api/', '/v3/', '/swagger-ui', '/actuator'];
-const HASHED_FILE = /-[A-Z0-9]{8,}\.(js|css|woff2?)$/;
+const HASHED_FILE = /-[A-Za-z0-9_]{8}\.(js|css)$/; // ex. main-AB12cd34.js, chunk-DLhiVNFP.js
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;
