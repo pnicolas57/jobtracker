@@ -370,7 +370,7 @@ ul {
 /* ------------------------------------------------ spécifique à la variante */
 /* En-tête : grand nom à gauche, accroche à droite, double filet */
 .header {
-    grid-template-columns: 1.05fr 1fr;
+    grid-template-columns: 0.85fr 1.25fr;
     column-gap: 6mm;
     padding: 1.2mm 0 1.6mm 0;
     border-bottom: 1.2mm double var(--c1);
