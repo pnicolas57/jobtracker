@@ -1,0 +1,466 @@
+<!-- ================================================================ EN-TÊTE -->
+<div class="hero tech-hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <span class="eyebrow"><mat-icon>engineering</mat-icon> Documentation technique</span>
+      <h1>Du commit à l'application en service</h1>
+      <p>
+        Comment Job Tracker est construit, livré et surveillé : un laptop pour coder, GitHub pour construire,
+        un NAS pour piloter et superviser, une VM sur la Freebox pour faire tourner l'application.
+      </p>
+      <div class="hero-actions no-print">
+        <a mat-flat-button class="cta" href="https://github.com/pnicolas57/jobtracker" target="_blank" rel="noopener">
+          <mat-icon>code</mat-icon> Voir le dépôt
+        </a>
+        <button mat-stroked-button class="ghost" (click)="print()"><mat-icon>download</mat-icon> Télécharger en PDF</button>
+      </div>
+    </div>
+
+    <div class="pipeline-mini">
+      <span><mat-icon>laptop_windows</mat-icon>git push</span>
+      <mat-icon class="arr">arrow_forward</mat-icon>
+      <span><mat-icon>construction</mat-icon>build</span>
+      <mat-icon class="arr">arrow_forward</mat-icon>
+      <span><mat-icon>inventory_2</mat-icon>image</span>
+      <mat-icon class="arr">arrow_forward</mat-icon>
+      <span><mat-icon>rocket_launch</mat-icon>deploy</span>
+      <mat-icon class="arr">arrow_forward</mat-icon>
+      <span><mat-icon>monitor_heart</mat-icon>supervision</span>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- ============================================================== SOMMAIRE -->
+  <nav class="toc no-print" aria-label="Sommaire">
+    <p class="toc-title">Sommaire</p>
+    @for (s of sections; track s.id) {
+      <a [href]="'/technique#' + s.id" (click)="goTo(s.id, $event)" [class.active]="active() === s.id">
+        <mat-icon>{{ s.icon }}</mat-icon> {{ s.title }}
+      </a>
+    }
+    <p class="toc-title links-title">Accès rapides</p>
+    @for (l of links; track l.url) {
+      <a class="quick" [href]="l.url" target="_blank" rel="noopener" [matTooltip]="l.note" matTooltipPosition="right">
+        <mat-icon>{{ l.icon }}</mat-icon> {{ l.label }}
+      </a>
+    }
+  </nav>
+
+  <main class="content">
+
+    <!-- ========================================================== 1. ARCHITECTURE -->
+    <section class="chapter" id="architecture">
+      <header class="chapter-head">
+        <span class="chapter-icon"><mat-icon>hub</mat-icon></span>
+        <div><span class="chapter-num">Chapitre 1</span><h2>Vue d'ensemble</h2></div>
+      </header>
+
+      <p class="lead">Trois lieux, une chaîne : le code part du laptop, GitHub le teste et fabrique une image Docker,
+        Komodo (sur le NAS) la fait tourner sur la VM, Beszel surveille les machines.</p>
+
+      <div class="archi">
+        <div class="zone dev">
+          <span class="zone-title"><mat-icon>home_work</mat-icon> Poste de développement</span>
+          <div class="node"><mat-icon>laptop_windows</mat-icon><b>Laptop</b><small>IntelliJ · Git · Node 24</small></div>
+        </div>
+
+        <div class="flow"><mat-icon>arrow_forward</mat-icon><small>git push (SSH)</small></div>
+
+        <div class="zone cloud">
+          <span class="zone-title"><mat-icon>cloud</mat-icon> GitHub (Internet)</span>
+          <div class="node"><mat-icon>code</mat-icon><b>Dépôt</b><small>pnicolas57/jobtracker · main</small></div>
+          <div class="node"><mat-icon>construction</mat-icon><b>Actions</b><small>tests Maven · image ARM64</small></div>
+          <div class="node"><mat-icon>inventory_2</mat-icon><b>GHCR</b><small>ghcr.io/…/jobtracker:main</small></div>
+        </div>
+
+        <div class="flow down"><mat-icon>arrow_downward</mat-icon><small>pull de l'image (sortant)</small></div>
+
+        <div class="zone lan">
+          <span class="zone-title"><mat-icon>router</mat-icon> Réseau local (192.168.1.x)</span>
+          <div class="lan-grid">
+            <div class="machine">
+              <span class="m-title"><mat-icon>storage</mat-icon> NAS UGREEN · .55</span>
+              <div class="node small"><mat-icon>rocket_launch</mat-icon><b>Komodo Core</b><small>:9120 · déploiement</small></div>
+              <div class="node small"><mat-icon>monitor_heart</mat-icon><b>Hub Beszel</b><small>:8090 · supervision</small></div>
+            </div>
+            <div class="links-col">
+              <span><mat-icon>sync_alt</mat-icon> ordres Komodo</span>
+              <span><mat-icon>insights</mat-icon> mesures Beszel</span>
+            </div>
+            <div class="machine vm">
+              <span class="m-title"><mat-icon>memory</mat-icon> VM debian-java · .178</span>
+              <div class="node small"><mat-icon>settings_input_component</mat-icon><b>Periphery</b><small>agent Komodo</small></div>
+              <div class="node small"><mat-icon>web</mat-icon><b>jobtracker-app</b><small>:8080</small></div>
+              <div class="node small"><mat-icon>storage</mat-icon><b>PostgreSQL 16</b><small>jobtracker-db</small></div>
+              <div class="node small"><mat-icon>picture_as_pdf</mat-icon><b>Gotenberg 9</b><small>HTML → PDF</small></div>
+              <div class="node small"><mat-icon>sensors</mat-icon><b>Agent Beszel</b><small>:45876</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="callout info">
+          <mat-icon>shield</mat-icon>
+          <p><b>Rien n'est ouvert sur Internet.</b> Les machines du réseau local vont chercher ce dont elles ont besoin
+            (image sur GHCR, ordres de Komodo) : toutes les connexions sont sortantes.</p>
+        </div>
+        <div class="callout tip">
+          <mat-icon>lightbulb</mat-icon>
+          <p><b>Tout est en ARM64</b> : la VM (Cortex-A72) comme le NAS (RK3588). L'image est construite nativement
+            sur une machine ARM de GitHub, sans émulation.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== 2. MACHINES -->
+    <section class="chapter" id="machines">
+      <header class="chapter-head">
+        <span class="chapter-icon"><mat-icon>dns</mat-icon></span>
+        <div><span class="chapter-num">Chapitre 2</span><h2>Les machines</h2></div>
+      </header>
+
+      <div class="machines">
+        @for (m of machines; track m.name) {
+          <div class="machine-card">
+            <div class="mc-head"><mat-icon>{{ m.icon }}</mat-icon><div><b>{{ m.name }}</b><small>{{ m.role }}</small></div></div>
+            <dl>
+              @for (s of m.specs; track s[0]) {
+                <dt>{{ s[0] }}</dt><dd>{{ s[1] }}</dd>
+              }
+            </dl>
+          </div>
+        }
+      </div>
+
+      <div class="callout warn">
+        <mat-icon>thermostat</mat-icon>
+        <p><b>La Freebox est la machine fragile :</b> la VM partage ses 4 cœurs avec la box (2 maximum pour la VM).
+          Garder au moins 2 Go de RAM pour la box, surveiller la température (relevée à 86 °C) et limiter les conteneurs
+          lourds à 1 CPU.</p>
+      </div>
+    </section>
+
+    <!-- ========================================================== 3. CODE -->
+    <section class="chapter" id="code">
+      <header class="chapter-head">
+        <span class="chapter-icon"><mat-icon>code</mat-icon></span>
+        <div><span class="chapter-num">Chapitre 3</span><h2>Code et technologies</h2></div>
+      </header>
+
+      <div class="stack">
+        <div class="layer">
+          <span class="layer-name">Interface</span>
+          <span class="chip">Angular 22</span><span class="chip">TypeScript 6</span><span class="chip">Angular Material</span><span class="chip">signals · zoneless</span>
+        </div>
+        <div class="layer">
+          <span class="layer-name">API</span>
+          <span class="chip">Java 21</span><span class="chip">Spring Boot 4.1</span><span class="chip">Spring Security</span><span class="chip">JPA / Hibernate 7</span><span class="chip">springdoc (Swagger)</span>
+        </div>
+        <div class="layer">
+          <span class="layer-name">Rendu CV</span>
+          <span class="chip">Thymeleaf</span><span class="chip">15 templates HTML/CSS</span><span class="chip">Gotenberg 9 (Chromium)</span>
+        </div>
+        <div class="layer">
+          <span class="layer-name">Données</span>
+          <span class="chip">PostgreSQL 16</span><span class="chip">Flyway (V1, V2)</span><span class="chip">JSONB pour les versions</span>
+        </div>
+        <div class="layer">
+          <span class="layer-name">Livraison</span>
+          <span class="chip">Docker multi-étapes</span><span class="chip">GitHub Actions</span><span class="chip">GHCR</span><span class="chip">Komodo v2</span><span class="chip">Beszel</span>
+        </div>
+      </div>
+
+      <h3 class="sub-title">Le dépôt</h3>
+      <pre class="tree">jobtracker/
+├── .github/workflows/build.yml   tests + image ARM64
+├── backend/                      API Spring Boot (Maven)
+│   └── src/main/resources/
+│       ├── db/migration/         scripts Flyway
+│       └── templates/cv/         les 15 modèles de CV
+├── frontend/                     interface Angular
+├── deploy/                       compose de repli (tout sur une machine)
+├── docs/DEPLOIEMENT.md
+└── Dockerfile                    Node 24 → Maven / JDK 21 → JRE 21</pre>
+
+      <div class="callout info">
+        <mat-icon>layers</mat-icon>
+        <p><b>Une seule image</b> : l'interface Angular compilée est copiée dans le jar Spring Boot, qui sert à la fois
+          les pages et l'API sur le port 8080.</p>
+      </div>
+    </section>
+
+    <!-- ========================================================== 4. BUILD -->
+    <section class="chapter" id="build">
+      <header class="chapter-head">
+        <span class="chapter-icon"><mat-icon>construction</mat-icon></span>
+        <div><span class="chapter-num">Chapitre 4</span><h2>Construction (CI)</h2></div>
+      </header>
+
+      <p class="lead">Le workflow <code>.github/workflows/build.yml</code> se lance à chaque push sur <code>main</code>,
+        à chaque tag <code>v*</code>, à chaque pull request, ou à la main (<b>Run workflow</b>).</p>
+
+      <div class="timeline">
+        <div class="t-item">
+          <span class="t-dot"><mat-icon>science</mat-icon></span>
+          <div class="t-body">
+            <h3>Job 1 — Tests backend <span class="tag">ubuntu-24.04</span></h3>
+            <p>Java 21 (Temurin), cache Maven, <code>mvn verify</code> : compilation et tests unitaires.</p>
+          </div>
+        </div>
+        <div class="t-item">
+          <span class="t-dot"><mat-icon>widgets</mat-icon></span>
+          <div class="t-body">
+            <h3>Job 2 — Image Docker ARM64 <span class="tag">ubuntu-24.04-arm</span></h3>
+            <p>Seulement si les tests passent. Docker Buildx avec cache, construction du <code>Dockerfile</code>
+              (Angular, puis Maven, puis image JRE), publication sur GHCR sauf pour une pull request.</p>
+          </div>
+        </div>
+      </div>
+
+      <table class="tbl">
+        <thead><tr><th>Déclencheur</th><th>Images publiées</th><th>Usage</th></tr></thead>
+        <tbody>
+          <tr><td>push sur <code>main</code></td><td><code>:main</code>, <code>:sha-xxxxxxx</code></td><td>dernière version de développement</td></tr>
+          <tr><td>tag <code>v1.2.3</code></td><td><code>:1.2.3</code>, <code>:1.2</code></td><td>version figée</td></tr>
+          <tr><td>pull request</td><td>aucune</td><td>tests uniquement</td></tr>
+        </tbody>
+      </table>
+
+      <div class="grid-2">
+        <div class="callout tip">
+          <mat-icon>bolt</mat-icon>
+          <p>Un nouveau push annule le build en cours sur la même branche (<code>concurrency</code>) : seul le dernier
+            commit est construit.</p>
+        </div>
+        <div class="callout warn">
+          <mat-icon>sync_problem</mat-icon>
+          <p>Il arrive (rarement) que GitHub ne déclenche pas le build. Vérifier l'icône à côté du commit ; sinon
+            <b>Run workflow</b>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== 5. DÉPLOIEMENT -->
+    <section class="chapter" id="deploiement">
+      <header class="chapter-head">
+        <span class="chapter-icon"><mat-icon>rocket_launch</mat-icon></span>
+        <div><span class="chapter-num">Chapitre 5</span><h2>Déploiement avec Komodo</h2></div>
+      </header>
+
+      <p class="lead"><b>Komodo Core</b> tourne sur le NAS (interface web, base FerretDB). Sur la VM, l'agent
+        <b>Periphery</b> (service systemd) se connecte à lui et exécute les ordres : <code>docker compose pull</code>,
+        <code>up</code>, <code>stop</code>…</p>
+
+      <div class="grid-2 choice">
+        <div class="option recommended">
+          <span class="badge">Application</span>
+          <mat-icon>web</mat-icon>
+          <h3>Stack <code>jobtracker-app</code></h3>
+          <ul>
+            <li>Fichiers sur la VM : <code>~/jobtracker-app/compose.yaml</code></li>
+            <li>Variable <code>IMAGE_TAG</code> (champ Environment) : <code>main</code>, <code>0.1.0</code> ou <code>sha-xxxxxxx</code></li>
+            <li>Secrets dans <code>app.env</code> (droits 600, jamais dans Git)</li>
+            <li><b>Deploy</b> = pull de l'image + redémarrage</li>
+          </ul>
+        </div>
+        <div class="option">
+          <mat-icon>storage</mat-icon>
+          <h3>Stack <code>jobtracker</code></h3>
+          <ul>
+            <li>Fichiers sur la VM : <code>~/jobtracker/docker-compose.yml</code></li>
+            <li>PostgreSQL et Gotenberg, champ Environment laissé vide</li>
+            <li>Arrêter / démarrer <b>par service</b> (stopper la stack arrête aussi la base)</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 class="sub-title">Choisir la version déployée</h3>
+      <div class="pages-rule versions-rule">
+        <div class="pr-step"><code>main</code><small>dernier build de main</small></div>
+        <div class="pr-step"><code>sha-5ddbfad</code><small>un commit précis : le plus sûr</small></div>
+        <div class="pr-step"><code>0.2.0</code><small>version taguée</small></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="callout info">
+          <mat-icon>schedule</mat-icon>
+          <p>Komodo affiche « déployé » dès que le conteneur démarre ; l'application est prête environ <b>1 minute</b>
+            plus tard (ligne « Started JobTrackerApplication » dans l'onglet Log).</p>
+        </div>
+        <div class="callout warn">
+          <mat-icon>history</mat-icon>
+          <p><b>Retour arrière</b> : remettre l'ancien <code>IMAGE_TAG</code> puis Deploy. Les migrations Flyway, elles,
+            ne reviennent pas en arrière.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== 6. EXÉCUTION -->
+    <section class="chapter" id="execution">
+      <header class="chapter-head">
+        <span class="chapter-icon"><mat-icon>widgets</mat-icon></span>
+        <div><span class="chapter-num">Chapitre 6</span><h2>Exécution sur la VM</h2></div>
+      </header>
+
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Conteneur</th><th>Image</th><th>Port</th><th>Limites</th><th>Rôle</th></tr></thead>
+          <tbody>
+            @for (c of containers; track c.name) {
+              <tr><td><b>{{ c.name }}</b><br><small class="muted-small">{{ c.stack }}</small></td><td><code>{{ c.image }}</code></td>
+                <td>{{ c.port }}</td><td>{{ c.limits }}</td><td>{{ c.role }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <ul class="checklist">
+        <li><mat-icon>lan</mat-icon><span><b>Réseau Docker</b> : l'application rejoint le réseau <code>jobtracker_default</code> de la base
+          et de Gotenberg ; elle les joint par leur nom (<code>jobtracker-db</code>, <code>jobtracker-gotenberg:3000</code>).</span></li>
+        <li><mat-icon>tune</mat-icon><span><b>Configuration</b> par variables d'environnement (profil Spring <code>prod</code>) :
+          <code>DB_HOST</code>, <code>DB_PASSWORD</code>, <code>APP_USERNAME</code>, <code>APP_PASSWORD</code>,
+          <code>GOTENBERG_URL</code>…</span></li>
+        <li><mat-icon>storage</mat-icon><span><b>Données</b> : volume Docker <code>pgdata</code>. Le schéma est créé et mis à jour
+          par Flyway au démarrage de l'application.</span></li>
+        <li><mat-icon>speed</mat-icon><span><b>Garde-fous</b> : une seule génération PDF à la fois côté application,
+          Chromium relancé toutes les 10 conversions, journaux limités à 3 × 10 Mo.</span></li>
+      </ul>
+    </section>
+
+    <!-- ========================================================== 7. SUPERVISION -->
+    <section class="chapter" id="supervision">
+      <header class="chapter-head">
+        <span class="chapter-icon"><mat-icon>monitor_heart</mat-icon></span>
+        <div><span class="chapter-num">Chapitre 7</span><h2>Supervision</h2></div>
+      </header>
+
+      <div class="features">
+        <div class="feature">
+          <mat-icon>monitor_heart</mat-icon>
+          <h3>Beszel</h3>
+          <p>Hub sur le NAS, agents sur le NAS et la VM. CPU, mémoire, disque, réseau, historique par conteneur.
+            Alertes possibles (non configurées).</p>
+        </div>
+        <div class="feature">
+          <mat-icon>receipt_long</mat-icon>
+          <h3>Journaux</h3>
+          <p>Komodo → Stack → onglet <b>Log</b>, ou sur la VM : <code>docker logs -f jobtracker-app</code>.</p>
+        </div>
+        <div class="feature">
+          <mat-icon>thermostat</mat-icon>
+          <h3>Freebox OS</h3>
+          <p>Températures du processeur de la box et état des disques : Beszel ne voit que l'intérieur de la VM.</p>
+        </div>
+        <div class="feature">
+          <mat-icon>dns</mat-icon>
+          <h3>État des serveurs</h3>
+          <p>Komodo → Servers : <code>Local</code> (NAS) et <code>debian-java</code> (VM) doivent être <b>OK</b>.</p>
+        </div>
+        <div class="feature">
+          <mat-icon>verified</mat-icon>
+          <h3>Builds</h3>
+          <p>Onglet Actions de GitHub : coche verte à chaque commit de <code>main</code>.</p>
+        </div>
+        <div class="feature">
+          <mat-icon>picture_as_pdf</mat-icon>
+          <h3>Moteur PDF</h3>
+          <p>L'onglet Générer grise « PDF (serveur) » si Gotenberg ne répond pas (<code>/api/pdf/status</code>).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== 8. SÉCURITÉ -->
+    <section class="chapter" id="securite">
+      <header class="chapter-head">
+        <span class="chapter-icon"><mat-icon>lock</mat-icon></span>
+        <div><span class="chapter-num">Chapitre 8</span><h2>Sécurité et secrets</h2></div>
+      </header>
+
+      <ul class="checklist">
+        <li><mat-icon>key_off</mat-icon><span><b>Aucun secret dans le dépôt</b> (public) ni dans la documentation : mots de passe dans
+          des fichiers <code>.env</code> / <code>app.env</code> en droits 600 sur les machines, exclus par <code>.gitignore</code>.</span></li>
+        <li><mat-icon>vpn_key</mat-icon><span><b>Accès GitHub par clé SSH</b> (une clé par machine). Commits avec l'adresse
+          « noreply » de GitHub.</span></li>
+        <li><mat-icon>inventory_2</mat-icon><span><b>Images publiques sur GHCR</b> : la VM les télécharge sans identifiant.
+          L'image ne contient aucun secret.</span></li>
+        <li><mat-icon>wifi_off</mat-icon><span><b>Réseau local uniquement</b> : aucun port redirigé sur la Freebox. PostgreSQL, Gotenberg,
+          Komodo et Beszel ne doivent jamais être exposés tels quels.</span></li>
+        <li><mat-icon>login</mat-icon><span><b>Application</b> : compte unique, session par cookie <code>SameSite=Strict</code>
+          (8 h), mot de passe chiffré en mémoire (BCrypt).</span></li>
+      </ul>
+
+      <div class="callout warn">
+        <mat-icon>public</mat-icon>
+        <p><b>Avant toute ouverture sur Internet</b> : reverse proxy HTTPS (Caddy), cookie <code>Secure</code>, limitation des
+          tentatives de connexion, désactivation de Swagger en production.</p>
+      </div>
+    </section>
+
+    <!-- ========================================================== 9. EXPLOITATION -->
+    <section class="chapter" id="exploitation">
+      <header class="chapter-head">
+        <span class="chapter-icon"><mat-icon>menu_book</mat-icon></span>
+        <div><span class="chapter-num">Chapitre 9</span><h2>Exploitation courante</h2></div>
+      </header>
+
+      <div class="callout tip top-tip">
+        <mat-icon>terminal</mat-icon>
+        <p>Avant de coller une commande, vérifier l'invite : <code>pierre&#64;debian-java</code> = VM,
+          <code>pnicolas&#64;DH4300PLUS-BD51</code> = NAS (docker avec <code>sudo</code>).</p>
+      </div>
+
+      <div class="runbooks">
+        @for (r of runbooks; track r.title) {
+          <div class="runbook">
+            <div class="rb-head"><mat-icon>{{ r.icon }}</mat-icon><h3>{{ r.title }}</h3></div>
+            <ol>
+              @for (s of r.steps; track $index) { <li>{{ s }}</li> }
+            </ol>
+            @if (r.code) {
+              <pre class="code">{{ r.code }}</pre>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- ========================================================== 10. ÉVOLUTIONS -->
+    <section class="chapter" id="evolutions">
+      <header class="chapter-head">
+        <span class="chapter-icon"><mat-icon>trending_up</mat-icon></span>
+        <div><span class="chapter-num">Chapitre 10</span><h2>Évolutions prévues</h2></div>
+      </header>
+
+      <div class="roadmap">
+        <div class="rm-col">
+          <span class="rm-title">Court terme</span>
+          <span class="rm-item">Healthcheck du conteneur, puis Spring Boot Actuator</span>
+          <span class="rm-item">Désactiver Swagger en production</span>
+          <span class="rm-item">Remonter les limites mémoire des conteneurs (6 Go disponibles)</span>
+          <span class="rm-item">Première version taguée</span>
+        </div>
+        <div class="rm-col">
+          <span class="rm-title">Moyen terme</span>
+          <span class="rm-item">Figer les versions des images (Komodo, FerretDB, Beszel)</span>
+          <span class="rm-item">Alertes Beszel (mémoire, disque, conteneur arrêté)</span>
+          <span class="rm-item">Sauvegarde automatique de la base vers le NAS</span>
+          <span class="rm-item">Tests d'intégration (Testcontainers)</span>
+        </div>
+        <div class="rm-col">
+          <span class="rm-title">Plus tard</span>
+          <span class="rm-item">Exposition Internet (reverse proxy HTTPS)</span>
+          <span class="rm-item">Gestion de plusieurs utilisateurs</span>
+          <span class="rm-item">IA locale (Ollama sur le NAS)</span>
+          <span class="rm-item">Prometheus / Grafana si besoin</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="guide-footer">
+      <p>Documentation du 04/12/2026 — à mettre à jour avec chaque évolution de l'infrastructure.</p>
+      <a class="no-print" [href]="'/technique#architecture'" (click)="goTo('architecture', $event)"><mat-icon>arrow_upward</mat-icon> Haut de page</a>
+    </footer>
+  </main>
+</div>

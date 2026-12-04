@@ -24,6 +24,12 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/projects/projects').then((m) => m.ProjectsPage),
       },
       {
+        // Documentation technique (environnement de build, déploiement, supervision) : utilisateurs connectés
+        path: 'technique',
+        title: 'Documentation technique — Job Tracker',
+        loadComponent: () => import('./pages/tech/tech').then((m) => m.TechPage),
+      },
+      {
         path: 'projets/:id',
         loadComponent: () => import('./pages/project/project').then((m) => m.ProjectPage),
         children: [

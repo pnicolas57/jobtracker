@@ -20,6 +20,9 @@ import { AuthService } from './core/auth.service';
         <a mat-button routerLink="/guide" matTooltip="Guide d'utilisation">
           <mat-icon>help_outline</mat-icon> Guide
         </a>
+        <a mat-button routerLink="/technique" matTooltip="Documentation technique : build, déploiement, supervision">
+          <mat-icon>engineering</mat-icon> Technique
+        </a>
         <a mat-button href="/swagger-ui.html" target="_blank" matTooltip="Documentation de l'API">API</a>
         <span class="user">{{ auth.user() }}</span>
         <button mat-icon-button (click)="logout()" matTooltip="Se déconnecter">
