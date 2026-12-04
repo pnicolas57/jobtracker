@@ -139,12 +139,6 @@ private fun LoginScreen(vm: AppViewModel, snackbar: SnackbarHostState) {
         ) {
             Text("Connexion", style = MaterialTheme.typography.headlineSmall)
             OutlinedTextField(
-                value = vm.serverUrl, onValueChange = { vm.serverUrl = it },
-                label = { Text("Adresse du serveur") }, singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(
                 value = vm.username, onValueChange = { vm.username = it },
                 label = { Text("Identifiant") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
             )
@@ -163,11 +157,6 @@ private fun LoginScreen(vm: AppViewModel, snackbar: SnackbarHostState) {
                 if (vm.busy) CircularProgressIndicator(Modifier.width(20.dp).height(20.dp), color = Color.White, strokeWidth = 2.dp)
                 else Text("Se connecter")
             }
-            Text(
-                "Hors de la maison, le serveur n'est joignable qu'à travers le VPN de la Freebox.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }

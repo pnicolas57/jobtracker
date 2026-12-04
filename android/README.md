@@ -3,7 +3,7 @@
 Client mobile minimal de l'API jobtracker : connexion, choix d'un CV déjà importé, retouches, PDF.
 
 ## Fonctions
-- **Connexion** : adresse du serveur (par défaut `http://192.168.1.178:8080`), identifiant, mot de passe (jamais enregistré).
+- **Connexion** : identifiant et mot de passe (jamais enregistré). L'adresse du serveur est fixée dans le code (`AppViewModel.SERVER_URL` = `https://pierrenicolas57.freeboxos.fr`, Caddy sur la VM) : la même à la maison et en 4G.
 - **Mes CV** : projets qui ont déjà un contenu (l'import se fait depuis l'appli web).
 - **Édition** : titre, accroche, disponibilité ; cases « Visible » des expériences et de leurs puces, des compétences, des langues et des formations. Le reste du `cv.json` est conservé tel quel.
 - **Enregistrer** : `PUT /api/projects/{id}/cv` (erreurs de validation affichées).
@@ -12,7 +12,7 @@ Client mobile minimal de l'API jobtracker : connexion, choix d'un CV déjà impo
 ## Technique
 - Kotlin 2.1, Jetpack Compose (Material 3), Android 10 minimum (API 29), cible API 35.
 - Aucune bibliothèque réseau : `HttpURLConnection` + `CookieManager` (cookie de session `JOBTRACKER_SESSION`), `org.json` pour garder le `cv.json` intact.
-- HTTP non chiffré autorisé (`res/xml/network_security_config.xml`) : réseau local, ou VPN de la Freebox hors de la maison.
+- HTTPS uniquement : trafic non chiffré interdit (`res/xml/network_security_config.xml`).
 - Signature : `app/debug.keystore` (clé de debug, mot de passe standard `android`) versionnée pour que chaque nouvel APK s'installe par-dessus le précédent.
 
 ## Construction

@@ -21,7 +21,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val prefs = application.getSharedPreferences("jobtracker", Context.MODE_PRIVATE)
     private var api: Api? = null
 
-    var serverUrl by mutableStateOf(prefs.getString("serverUrl", DEFAULT_URL) ?: DEFAULT_URL)
     var username by mutableStateOf(prefs.getString("username", "") ?: "")
     var password by mutableStateOf("")
 
@@ -43,11 +42,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
 
     fun login() = action {
-        val client = Api(serverUrl)
+        val client = Api(SERVER_URL)
         client.login(username.trim(), password)
         api = client
         password = ""
-        prefs.edit().putString("serverUrl", serverUrl.trim()).putString("username", username.trim()).apply()
+        prefs.edit().putString("username", username.trim()).apply()
         loadProjects()
         screen = Screen.Projects
     }
@@ -132,6 +131,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     companion object {
-        const val DEFAULT_URL = "http://192.168.1.178:8080"
+        /** Adresse du serveur (Caddy + Let's Encrypt sur la VM), la même à la maison et depuis Internet. */
+        const val SERVER_URL = "https://pierrenicolas57.freeboxos.fr"
     }
 }

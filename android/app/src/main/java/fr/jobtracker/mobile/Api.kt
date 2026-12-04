@@ -142,7 +142,7 @@ class Api(baseUrl: String) {
 
     private fun unreachable(e: Exception) = ApiException(
         0,
-        "Serveur injoignable ($base). Êtes-vous sur le Wi-Fi de la maison ou connecté au VPN ?\n${e.message ?: ""}",
+        "Serveur injoignable. Vérifiez la connexion Internet du téléphone.\n${e.message ?: ""}",
     )
 
     private fun apiError(status: Int, body: ByteArray?): ApiException {
