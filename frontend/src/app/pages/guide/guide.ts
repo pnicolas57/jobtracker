@@ -4,7 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
-import { ANDROID_APK_URL, ANDROID_QR_IMAGE } from '../../core/links';
+import { ANDROID_APK_URL, ANDROID_QR_IMAGE, SITE_URL } from '../../core/links';
 
 interface GuideSection {
   id: string;
@@ -43,6 +43,8 @@ export class GuidePage implements OnInit, AfterViewInit, OnDestroy {
   protected readonly auth = inject(AuthService);
   protected readonly androidApk = ANDROID_APK_URL;
   protected readonly androidQr = ANDROID_QR_IMAGE;
+  /** Adresse à ouvrir dans Safari pour installer l'application sur l'iPhone. */
+  protected readonly siteUrl = SITE_URL;
   private readonly host = inject(ElementRef<HTMLElement>);
 
   readonly sections: GuideSection[] = [
@@ -181,7 +183,7 @@ export class GuidePage implements OnInit, AfterViewInit, OnDestroy {
 
     // Aide contextuelle des onglets : /guide#editeur ouvre directement la bonne section
     const hash = decodeURIComponent(location.hash.replace('#', ''));
-    if (hash && this.sections.some((s) => s.id === hash)) {
+    if (hash && (this.sections.some((s) => s.id === hash) || hash === 'iphone')) {
       setTimeout(() => this.goTo(hash), 50);
     }
   }

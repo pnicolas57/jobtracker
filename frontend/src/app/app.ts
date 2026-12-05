@@ -1,9 +1,11 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { AuthService } from './core/auth.service';
 import { ANDROID_APK_URL } from './core/links';
 
@@ -11,7 +13,8 @@ import { ANDROID_APK_URL } from './core/links';
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, MatToolbarModule, MatButtonModule, MatIconModule, MatTooltipModule],
   template: `
-    @if (auth.user()) {
+    <!-- L'interface mobile (/m) a sa propre barre -->
+    @if (auth.user() && !mobile()) {
       <mat-toolbar class="topbar">
         <a routerLink="/projets" class="brand">
           <img src="favicon.svg" alt="" width="28" height="28">
@@ -28,6 +31,9 @@ import { ANDROID_APK_URL } from './core/links';
         <span class="toolbar-spacer"></span>
         <a mat-button [href]="androidApk" matTooltip="Télécharger l'application Android (APK)">
           <mat-icon>android</mat-icon> Android
+        </a>
+        <a mat-button routerLink="/m" matTooltip="Interface mobile (à installer sur l'écran d'accueil du téléphone)">
+          <mat-icon>smartphone</mat-icon> Mobile
         </a>
         <a mat-button routerLink="/guide" matTooltip="Guide d'utilisation">
           <mat-icon>help_outline</mat-icon> Guide
@@ -46,7 +52,7 @@ import { ANDROID_APK_URL } from './core/links';
   `,
   styles: `
     .topbar {
-      position: sticky; top: 0; z-index: 10;
+      position: sticky; top: env(safe-area-inset-top); z-index: 10;
       background: linear-gradient(135deg, var(--grenat) 0%, var(--grenat-2) 100%);
       color: #fff;
       --mat-button-text-label-text-color: #fff;
@@ -66,6 +72,17 @@ export class App {
 
   protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      map((e) => e.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  /** Interface mobile (/m…) affichée ? */
+  protected readonly mobile = computed(() => /^\/m(\/|\?|#|$)/.test(this.url()));
 
   logout(): void {
     this.auth.logout().subscribe({ complete: () => void this.router.navigate(['/connexion']) });

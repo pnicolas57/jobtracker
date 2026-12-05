@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard, unsavedChangesGuard } from './core/auth.guard';
+import { preferMobile } from './core/device';
 
 export const routes: Routes = [
   {
@@ -17,7 +18,20 @@ export const routes: Routes = [
     path: '',
     canActivate: [authGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'projets' },
+      // Téléphone ou appli installée (PWA) : interface mobile ; sinon l'application complète
+      { path: '', pathMatch: 'full', redirectTo: () => (preferMobile() ? 'm' : 'projets') },
+      {
+        // Interface mobile (PWA, adresse de départ du manifeste) : mêmes écrans que l'appli Android
+        path: 'm',
+        title: 'Mes CV — Job Tracker',
+        loadComponent: () => import('./pages/mobile/mobile-list').then((m) => m.MobileListPage),
+      },
+      {
+        path: 'm/cv/:id',
+        title: 'CV — Job Tracker',
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./pages/mobile/mobile-editor').then((m) => m.MobileEditorPage),
+      },
       {
         path: 'projets',
         title: 'Projets — Job Tracker',
