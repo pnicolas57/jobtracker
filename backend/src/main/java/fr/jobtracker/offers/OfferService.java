@@ -29,11 +29,13 @@ public class OfferService {
 
     private final JobOfferRepository offers;
     private final SearchService searches;
+    private final MailService mails;
     private final OfferParser parser;
 
-    public OfferService(JobOfferRepository offers, SearchService searches, OfferParser parser) {
+    public OfferService(JobOfferRepository offers, SearchService searches, MailService mails, OfferParser parser) {
         this.offers = offers;
         this.searches = searches;
+        this.mails = mails;
         this.parser = parser;
     }
 
@@ -45,9 +47,15 @@ public class OfferService {
     /** « Vérifier » : analyse le JSON collé et dit, offre par offre, ce que fera l'import. Rien n'est enregistré. */
     @Transactional(readOnly = true)
     public ImportPreview preview(Long searchId, String raw) {
-        if (searchId != null) {
-            searches.require(searchId);
-        }
+        return preview(searchId, List.of(), raw);
+    }
+
+    /**
+     * @param mailIds mails d'alerte du prompt d'extraction (vide pour une recherche web)
+     */
+    @Transactional(readOnly = true)
+    public ImportPreview preview(Long searchId, List<Long> mailIds, String raw) {
+        checkOrigin(searchId, mailIds);
         Outcome outcome = parser.parse(raw, SearchService.today());
         if (!outcome.readable()) {
             return new ImportPreview(false, outcome.errors(), 0, 0, 0, List.of());
@@ -64,9 +72,16 @@ public class OfferService {
     /** Importe les nouvelles offres valides du JSON (statut « Repérée ») ; doublons et offres rejetées ignorés. */
     @Transactional
     public ImportResult importOffers(Long searchId, String raw) {
-        if (searchId != null) {
-            searches.require(searchId);
-        }
+        return importOffers(searchId, List.of(), raw);
+    }
+
+    /**
+     * Importe les offres ; pour une extraction de mails, chaque offre est rattachée à son mail
+     * (« mailRef ») et tous les mails du prompt passent à « traité ».
+     */
+    @Transactional
+    public ImportResult importOffers(Long searchId, List<Long> mailIds, String raw) {
+        Set<Long> mailSet = checkOrigin(searchId, mailIds);
         Outcome outcome = parser.parse(raw, SearchService.today());
         if (!outcome.readable()) {
             throw new IllegalArgumentException(String.join(" ; ", outcome.errors()));
@@ -81,10 +96,13 @@ public class OfferService {
             } else if (parsed.duplicateInBatch() || existing.containsKey(parsed.dedupKey())) {
                 duplicates++;
             } else {
-                toSave.add(toEntity(parsed, searchId));
+                toSave.add(toEntity(parsed, searchId, mailSet));
             }
         }
         List<OfferView> saved = offers.saveAll(toSave).stream().map(OfferView::of).toList();
+        if (!mailSet.isEmpty()) {
+            mails.markProcessed(mailSet);
+        }
         return new ImportResult(saved.size(), duplicates, rejected, saved);
     }
 
@@ -120,6 +138,17 @@ public class OfferService {
 
     private JobOffer require(long id) {
         return offers.findById(id).orElseThrow(() -> new NotFoundException("Offre introuvable : " + id));
+    }
+
+    /** Vérifie la recherche et les mails d'origine ; renvoie les identifiants des mails. */
+    private Set<Long> checkOrigin(Long searchId, List<Long> mailIds) {
+        if (searchId != null) {
+            searches.require(searchId);
+        }
+        if (mailIds == null || mailIds.isEmpty()) {
+            return Set.of();
+        }
+        return mails.requireMails(mailIds);
     }
 
     private Map<String, Long> existingIds(List<ParsedOffer> parsed) {
@@ -158,10 +187,15 @@ public class OfferService {
         return (int) candidates.stream().filter(c -> c.status() == status).count();
     }
 
-    private static JobOffer toEntity(ParsedOffer parsed, Long searchId) {
+    private static JobOffer toEntity(ParsedOffer parsed, Long searchId, Set<Long> mailIds) {
         OfferPayload o = parsed.offer();
-        JobOffer offer = new JobOffer(JobOffer.SOURCE_CLAUDE_SEARCH, o.title(), parsed.dedupKey());
+        boolean fromMail = !mailIds.isEmpty();
+        JobOffer offer = new JobOffer(fromMail ? JobOffer.SOURCE_MAIL_ALERT : JobOffer.SOURCE_CLAUDE_SEARCH,
+                o.title(), parsed.dedupKey());
         offer.setSearchId(searchId);
+        if (fromMail && o.mailRef() != null && mailIds.contains(o.mailRef())) {
+            offer.setMailMessageId(o.mailRef());
+        }
         offer.setCompany(o.company());
         offer.setLocation(o.location());
         offer.setContractType(o.contractType());

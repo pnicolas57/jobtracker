@@ -16,9 +16,10 @@ import { HasUnsavedChanges } from '../core/auth.guard';
 import { ProjectSummary } from '../core/models';
 import { NotifyService } from '../core/notify.service';
 import { ChipsField } from './chips-field';
+import { ImportPanel } from './import-panel';
 import { OffersApiService } from './offers-api.service';
 import { OffersNav } from './offers-nav';
-import { ImportPreview, OFFER_CONTRACTS, SearchCriteria, SearchView, emptyCriteria } from './offers.models';
+import { OFFER_CONTRACTS, SearchCriteria, SearchView, emptyCriteria } from './offers.models';
 
 /**
  * Une recherche : CV + critères → prompt pour Claude → JSON collé → vérification → import.
@@ -27,7 +28,7 @@ import { ImportPreview, OFFER_CONTRACTS, SearchCriteria, SearchView, emptyCriter
 @Component({
   selector: 'app-search-page',
   imports: [FormsModule, DatePipe, RouterLink, MatCardModule, MatButtonModule, MatIconModule, MatFormFieldModule,
-    MatInputModule, MatSelectModule, MatTooltipModule, MatProgressBarModule, ChipsField, OffersNav],
+    MatInputModule, MatSelectModule, MatTooltipModule, MatProgressBarModule, ChipsField, ImportPanel, OffersNav],
   template: `
     <div class="page">
       <app-offers-nav />
@@ -170,71 +171,8 @@ import { ImportPreview, OFFER_CONTRACTS, SearchCriteria, SearchView, emptyCriter
           <mat-card-subtitle>Chaque offre est vérifiée ; les doublons et les offres sans URL ou sans date sont écartés</mat-card-subtitle>
         </mat-card-header>
         <mat-card-content>
-          <mat-form-field class="full">
-            <mat-label>Réponse (JSON)</mat-label>
-            <textarea matInput rows="10" class="mono" [disabled]="!promptReady()"
-                      [ngModel]="raw()" (ngModelChange)="raw.set($event); preview.set(null)"
-                      placeholder='{ "schemaVersion": 1, "offers": [ ... ] }'></textarea>
-          </mat-form-field>
-          <div class="row">
-            <button mat-stroked-button (click)="validate()" [disabled]="!raw().trim() || busy() || !promptReady()">
-              <mat-icon>rule</mat-icon> Vérifier
-            </button>
-          </div>
-
-          @if (preview(); as p) {
-            @if (!p.readable) {
-              <p class="error-text">Le texte collé n'est pas exploitable :</p>
-              <ul class="error-list">
-                @for (e of p.errors; track $index) { <li>{{ e }}</li> }
-              </ul>
-            } @else {
-              <p class="summary">
-                <strong>{{ p.newCount }}</strong> nouvelle(s) offre(s),
-                {{ p.duplicateCount }} déjà connue(s), {{ p.rejectedCount }} rejetée(s).
-              </p>
-              <table class="candidates">
-                <tbody>
-                  @for (o of p.offers; track o.index) {
-                    <tr [class]="'c-' + o.status">
-                      <td class="state">
-                        @switch (o.status) {
-                          @case ('NEW') { <span class="pill new">Nouvelle</span> }
-                          @case ('DUPLICATE') { <span class="pill dup">Doublon</span> }
-                          @default { <span class="pill rej">Rejetée</span> }
-                        }
-                      </td>
-                      <td>
-                        <div class="t">
-                          @if (o.url) {
-                            <a [href]="o.url" target="_blank" rel="noopener">{{ o.title ?? '(sans titre)' }}</a>
-                          } @else {
-                            {{ o.title ?? '(sans titre)' }}
-                          }
-                        </div>
-                        <div class="muted small">
-                          {{ o.company }}{{ o.location ? ' · ' + o.location : '' }}
-                          {{ o.publishedOn ? ' · publiée le ' + (o.publishedOn | date: 'dd/MM/yyyy') : '' }}
-                        </div>
-                        @for (e of o.errors; track $index) {
-                          <div class="small" [class.error-text]="o.status === 'REJECTED'">{{ e }}</div>
-                        }
-                      </td>
-                      <td class="score">{{ o.matchScore ?? '' }}</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-              @if (p.rejectedCount > 0) {
-                <p class="muted small">
-                  Les offres rejetées peuvent être corrigées à la main dans le JSON, ou renvoyées à Claude avec les erreurs.
-                </p>
-              }
-              <button mat-flat-button (click)="importOffers()" [disabled]="busy() || p.newCount === 0">
-                <mat-icon>download_done</mat-icon> Importer {{ p.newCount }} offre(s)
-              </button>
-            }
-          }
+          <app-import-panel [searchId]="search()?.id ?? null" [disabled]="!promptReady()"
+                            (imported)="onImported()" />
         </mat-card-content>
       </mat-card>
     </div>
@@ -250,17 +188,6 @@ import { ImportPreview, OFFER_CONTRACTS, SearchCriteria, SearchView, emptyCriter
     .prompt { white-space: pre-wrap; background: var(--mat-sys-surface-container); padding: 12px; border-radius: 8px;
               font-size: 12px; max-height: 360px; overflow: auto; }
     .small { font-size: 12px; }
-    .summary { margin: 12px 0 8px; }
-    .candidates { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
-    .candidates td { padding: 6px 8px; border-bottom: 1px solid var(--mat-sys-outline-variant); vertical-align: top; }
-    .candidates .state { width: 90px; }
-    .candidates .score { width: 40px; text-align: right; font-weight: 500; }
-    .candidates .t a { color: inherit; }
-    .c-DUPLICATE, .c-REJECTED { opacity: .75; }
-    .pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; }
-    .pill.new { background: #cdeccf; }
-    .pill.dup { background: #e0e0e0; }
-    .pill.rej { background: #ffd6d6; }
   `,
 })
 export class SearchPage implements OnInit, HasUnsavedChanges {
@@ -288,8 +215,6 @@ export class SearchPage implements OnInit, HasUnsavedChanges {
   readonly busy = signal(false);
   readonly prompt = signal('');
   readonly showPrompt = signal(false);
-  readonly raw = signal('');
-  readonly preview = signal<ImportPreview | null>(null);
 
   readonly isNew = computed(() => !this.id() || this.id() === 'nouvelle');
   readonly canSave = computed(() => !!this.name().trim() && this.projectId() != null);
@@ -412,49 +337,12 @@ export class SearchPage implements OnInit, HasUnsavedChanges {
     }
   }
 
-  validate(): void {
-    const s = this.search();
-    if (!s) {
-      return;
-    }
-    this.busy.set(true);
-    this.offersApi.validateImport(s.id, this.raw()).subscribe({
-      next: (p) => {
-        this.busy.set(false);
-        this.preview.set(p);
-      },
-      error: (err) => {
-        this.busy.set(false);
-        this.notify.error(err);
-      },
-    });
-  }
-
-  importOffers(): void {
-    const s = this.search();
-    if (!s) {
-      return;
-    }
-    this.busy.set(true);
-    this.offersApi.importOffers(s.id, this.raw()).subscribe({
-      next: (r) => {
-        this.busy.set(false);
-        this.notify.ok(`${r.imported} offre(s) importée(s)` +
-          (r.duplicates ? `, ${r.duplicates} doublon(s) ignoré(s)` : '') +
-          (r.rejected ? `, ${r.rejected} rejetée(s)` : ''));
-        this.raw.set('');
-        this.preview.set(null);
-        void this.router.navigate(['/offres']);
-      },
-      error: (err) => {
-        this.busy.set(false);
-        this.notify.error(err);
-      },
-    });
+  /** Offres importées : direction le tableau. */
+  onImported(): void {
+    void this.router.navigate(['/offres']);
   }
 
   private load(id: string | undefined): void {
-    this.preview.set(null);
     if (!id || id === 'nouvelle') {
       this.search.set(null);
       this.prompt.set('');

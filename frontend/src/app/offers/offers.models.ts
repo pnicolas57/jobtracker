@@ -38,6 +38,8 @@ export type Priority = 'A' | 'B' | 'C';
 export interface OfferView {
   id: number;
   searchId: number | null;
+  /** Mail d'alerte d'origine (offre extraite d'un mail). */
+  mailMessageId: number | null;
   source: string;
   title: string;
   company: string | null;
@@ -159,5 +161,99 @@ export function emptyCriteria(): SearchCriteria {
     excludedSectors: [],
     maxAgeDays: 30,
     notes: null,
+  };
+}
+
+// ------------------------------------------------------------------- boîtes mail et mails d'alerte
+
+export interface MailAccountView {
+  id: number;
+  name: string;
+  host: string;
+  port: number;
+  ssl: boolean;
+  username: string;
+  folder: string;
+  senderFilter: string[];
+  lastFetchAt: string | null;
+  lastError: string | null;
+}
+
+/** Mot de passe vide à la modification = inchangé. */
+export interface MailAccountRequest {
+  name: string;
+  host: string;
+  port: number;
+  ssl: boolean;
+  username: string;
+  password: string;
+  folder: string;
+  senderFilter: string[];
+}
+
+export interface MailTestResult {
+  ok: boolean;
+  message: string;
+  messageCount: number | null;
+  folders: string[];
+}
+
+export interface FetchResult {
+  added: number;
+  skipped: number;
+  more: boolean;
+  pending: number;
+}
+
+export type MailStatus = 'PENDING' | 'PROCESSED' | 'IGNORED';
+
+export interface MailView {
+  id: number;
+  accountId: number;
+  sender: string | null;
+  subject: string | null;
+  receivedAt: string | null;
+  status: MailStatus;
+  length: number;
+}
+
+export interface MailDetail {
+  mail: MailView;
+  body: string;
+}
+
+export interface MailPrompt {
+  prompt: string;
+  mailIds: number[];
+  remaining: number;
+}
+
+export const MAIL_STATUSES: { value: MailStatus; label: string }[] = [
+  { value: 'PENDING', label: 'À traiter' },
+  { value: 'PROCESSED', label: 'Traité' },
+  { value: 'IGNORED', label: 'Ignoré' },
+];
+
+/** Expéditeurs des alertes d'emploi les plus courants (domaines, sous-domaines compris). */
+export const DEFAULT_ALERT_SENDERS = [
+  'linkedin.com',
+  'indeed.com',
+  'apec.fr',
+  'francetravail.fr',
+  'welcometothejungle.com',
+  'hellowork.com',
+  'cadremploi.fr',
+];
+
+export function emptyMailAccount(): MailAccountRequest {
+  return {
+    name: 'Gmail',
+    host: 'imap.gmail.com',
+    port: 993,
+    ssl: true,
+    username: '',
+    password: '',
+    folder: 'INBOX',
+    senderFilter: [...DEFAULT_ALERT_SENDERS],
   };
 }

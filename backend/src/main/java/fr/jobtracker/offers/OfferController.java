@@ -43,14 +43,19 @@ public class OfferController {
 
     @Operation(summary = "Analyse le JSON collé, offre par offre, sans rien enregistrer")
     @PostMapping(path = "/import/validate", consumes = MediaType.TEXT_PLAIN_VALUE)
-    public ImportPreview validate(@RequestParam(required = false) Long searchId, @RequestBody String raw) {
-        return service.preview(searchId, raw);
+    public ImportPreview validate(@RequestParam(required = false) Long searchId,
+                                  @RequestParam(required = false) List<Long> mailIds,
+                                  @RequestBody String raw) {
+        return service.preview(searchId, mailIds == null ? List.of() : mailIds, raw);
     }
 
-    @Operation(summary = "Importe les nouvelles offres du JSON (doublons et offres invalides ignorés)")
+    @Operation(summary = "Importe les nouvelles offres du JSON (doublons et offres invalides ignorés) ; "
+            + "mailIds = mails du prompt d'extraction, marqués « traités »")
     @PostMapping(path = "/import", consumes = MediaType.TEXT_PLAIN_VALUE)
-    public ImportResult importOffers(@RequestParam(required = false) Long searchId, @RequestBody String raw) {
-        return service.importOffers(searchId, raw);
+    public ImportResult importOffers(@RequestParam(required = false) Long searchId,
+                                     @RequestParam(required = false) List<Long> mailIds,
+                                     @RequestBody String raw) {
+        return service.importOffers(searchId, mailIds == null ? List.of() : mailIds, raw);
     }
 
     @Operation(summary = "Modifier le statut, la priorité (A, B, C ou vide) ou les notes")

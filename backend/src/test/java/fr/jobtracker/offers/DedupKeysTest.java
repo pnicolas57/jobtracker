@@ -24,7 +24,7 @@ class DedupKeysTest {
     @Test
     void sansUrlUtiliseEntrepriseTitreLieuSansAccents() {
         OfferPayload offer = new OfferPayload("Développeur Java Sénior", "Société Générale", "La Défense (92)",
-                null, null, null, null, null, null, null, null, "  ", null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, "  ", null, null, null, null, null, null, null);
         assertThat(DedupKeys.of(offer)).isEqualTo("eto:societe generale|developpeur java senior|la defense 92");
     }
 

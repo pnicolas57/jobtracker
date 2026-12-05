@@ -60,6 +60,13 @@ app:
   security:
     username: ${APP_USERNAME:}
     password: ${APP_PASSWORD:}
+  # Module Offres : relève des mails d'alerte (IMAP)
+  mail:
+    # Clé de chiffrement des mots de passe des boîtes mail (16 caractères minimum), jamais dans le dépôt.
+    # Sans elle, l'appli démarre mais refuse d'enregistrer une boîte. La changer oblige à ressaisir les mots de passe.
+    encryption-key: ${APP_ENCRYPTION_KEY:}
+    # Première relève d'une boîte : mails reçus depuis N jours
+    initial-days: 30
   gotenberg:
     enabled: ${GOTENBERG_ENABLED:true}
     url: ${GOTENBERG_URL:http://192.168.1.178:3000}

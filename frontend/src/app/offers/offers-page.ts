@@ -216,7 +216,8 @@ import {
                         @if (o.remote) { <dt>Télétravail</dt><dd>{{ o.remote }}</dd> }
                         @if (o.salaryText) { <dt>Salaire</dt><dd>{{ o.salaryText }}</dd> }
                         @if (o.site) { <dt>Trouvée sur</dt><dd>{{ o.site }}</dd> }
-                        <dt>Recherche</dt><dd>{{ searchName(o.searchId) }}</dd>
+                        <dt>Origine</dt><dd>{{ o.source === 'MAIL_ALERT' ? 'Mail d\'alerte' : 'Recherche web par Claude' }}</dd>
+                        @if (o.searchId != null) { <dt>Recherche</dt><dd>{{ searchName(o.searchId) }}</dd> }
                         <dt>Importée le</dt><dd>{{ o.createdAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
                       </dl>
                     </div>
