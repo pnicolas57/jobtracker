@@ -29,19 +29,26 @@ import { ANDROID_APK_URL } from './core/links';
           </a>
         </nav>
         <span class="toolbar-spacer"></span>
-        <a mat-button [href]="androidApk" matTooltip="Télécharger l'application Android (APK)">
-          <mat-icon>android</mat-icon> Android
+        <!-- Liens secondaires : icônes seules (infobulles), pour que la barre tienne sur un écran de portable -->
+        <a mat-icon-button [href]="androidApk" matTooltip="Télécharger l'application Android (APK)"
+           aria-label="Application Android">
+          <mat-icon>android</mat-icon>
         </a>
-        <a mat-button routerLink="/m" matTooltip="Interface mobile (à installer sur l'écran d'accueil du téléphone)">
-          <mat-icon>smartphone</mat-icon> Mobile
+        <a mat-icon-button routerLink="/m" matTooltip="Interface mobile (à installer sur l'écran d'accueil du téléphone)"
+           aria-label="Interface mobile">
+          <mat-icon>smartphone</mat-icon>
         </a>
-        <a mat-button routerLink="/guide" matTooltip="Guide d'utilisation">
-          <mat-icon>help_outline</mat-icon> Guide
+        <a mat-icon-button routerLink="/guide" matTooltip="Guide d'utilisation" aria-label="Guide d'utilisation">
+          <mat-icon>help_outline</mat-icon>
         </a>
-        <a mat-button routerLink="/technique" matTooltip="Documentation technique : build, déploiement, supervision">
-          <mat-icon>engineering</mat-icon> Technique
+        <a mat-icon-button routerLink="/technique" matTooltip="Documentation technique : build, déploiement, supervision"
+           aria-label="Documentation technique">
+          <mat-icon>engineering</mat-icon>
         </a>
-        <a mat-button href="/swagger-ui.html" target="_blank" matTooltip="Documentation de l'API">API</a>
+        <a mat-icon-button href="/swagger-ui.html" target="_blank" matTooltip="Documentation de l'API (Swagger)"
+           aria-label="Documentation de l'API">
+          <mat-icon>api</mat-icon>
+        </a>
         <span class="user">{{ auth.user() }}</span>
         <button mat-icon-button (click)="logout()" matTooltip="Se déconnecter">
           <mat-icon>logout</mat-icon>
@@ -52,7 +59,7 @@ import { ANDROID_APK_URL } from './core/links';
   `,
   styles: `
     .topbar {
-      position: sticky; top: env(safe-area-inset-top); z-index: 10;
+      position: sticky; top: env(safe-area-inset-top); z-index: 500;
       background: linear-gradient(135deg, var(--grenat) 0%, var(--grenat-2) 100%);
       color: #fff;
       --mat-button-text-label-text-color: #fff;

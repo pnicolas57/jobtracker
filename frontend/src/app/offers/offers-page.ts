@@ -162,12 +162,12 @@ import {
 
             <ng-container matColumnDef="salary">
               <th mat-header-cell *matHeaderCellDef mat-sort-header>Salaire</th>
-              <td mat-cell *matCellDef="let o" [matTooltip]="o.salaryText ?? ''">{{ salary(o) }}</td>
+              <td mat-cell *matCellDef="let o" class="nowrap" [matTooltip]="o.salaryText ?? ''">{{ salary(o) }}</td>
             </ng-container>
 
             <ng-container matColumnDef="published">
               <th mat-header-cell *matHeaderCellDef mat-sort-header>Publiée</th>
-              <td mat-cell *matCellDef="let o">{{ o.publishedOn | date: 'dd/MM/yy' }}</td>
+              <td mat-cell *matCellDef="let o" class="nowrap">{{ o.publishedOn | date: 'dd/MM/yy' }}</td>
             </ng-container>
 
             <ng-container matColumnDef="status">
@@ -245,9 +245,9 @@ import {
             <tr mat-row *matRowDef="let o; columns: ['detail']" class="detail-row"
                 [class.collapsed]="expanded() !== o.id"></tr>
           </table>
-          <mat-paginator [pageSizeOptions]="[25, 50, 100]" [pageSize]="25" showFirstLastButtons
-                         aria-label="Pages d'offres" />
         </div>
+        <mat-paginator [pageSizeOptions]="[25, 50, 100]" [pageSize]="25" showFirstLastButtons
+                       aria-label="Pages d'offres" />
       }
     </div>
   `,
@@ -258,7 +258,11 @@ import {
     .filters mat-form-field.text { width: 300px; }
     .filters mat-form-field.narrow { width: 140px; }
     .count { margin: 8px 0; font-size: 13px; }
-    .table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--mat-sys-outline-variant); }
+    /* Le tableau défile dans son propre cadre : l'en-tête reste visible sans passer sur la barre de l'appli */
+    .table-wrap { overflow: auto; max-height: calc(100vh - 300px); min-height: 240px;
+                  border-radius: 8px 8px 0 0; border: 1px solid var(--mat-sys-outline-variant); border-bottom: 0; }
+    mat-paginator { border: 1px solid var(--mat-sys-outline-variant); border-top: 0; border-radius: 0 0 8px 8px; }
+    .nowrap { white-space: nowrap; }
     table { width: 100%; }
     .main-row { cursor: pointer; }
     .main-row:hover { background: var(--mat-sys-surface-container); }
