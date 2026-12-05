@@ -9,6 +9,7 @@ import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../core/auth.service';
 import { errorMessage } from '../../core/errors';
+import { preferMobile } from '../../core/device';
 import { ANDROID_APK_URL } from '../../core/links';
 
 @Component({
@@ -39,6 +40,7 @@ import { ANDROID_APK_URL } from '../../core/links';
           </form>
           <a class="guide-link" routerLink="/guide"><mat-icon>menu_book</mat-icon> Découvrir l'application : guide d'utilisation</a>
           <a class="guide-link android-link" [href]="androidApk"><mat-icon>android</mat-icon> Application Android (APK)</a>
+          <a class="guide-link android-link" routerLink="/guide" fragment="iphone"><mat-icon>phone_iphone</mat-icon> iPhone : installer sur l'écran d'accueil</a>
         </mat-card-content>
       </mat-card>
     </div>
@@ -46,7 +48,7 @@ import { ANDROID_APK_URL } from '../../core/links';
   styles: `
     .center { min-height: 100vh; display: grid; place-items: center;
               background: linear-gradient(135deg, var(--grenat) 0%, var(--grenat-2) 100%); }
-    .login { width: 340px; }
+    .login { width: min(340px, calc(100vw - 32px)); }
     .form { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; }
     .guide-link { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 16px;
                   font-size: 13px; color: var(--grenat); text-decoration: none; }
@@ -73,7 +75,7 @@ export class LoginPage {
     this.busy.set(true);
     this.error.set(null);
     this.auth.login(this.username, this.password).subscribe({
-      next: () => void this.router.navigateByUrl(this.retour() || '/projets'),
+      next: () => void this.router.navigateByUrl(this.retour() || (preferMobile() ? '/m' : '/projets')),
       error: (err: unknown) => {
         this.busy.set(false);
         this.error.set(err instanceof HttpErrorResponse && err.status === 401
