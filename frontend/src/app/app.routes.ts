@@ -37,6 +37,24 @@ export const routes: Routes = [
         title: 'Projets — Job Tracker',
         loadComponent: () => import('./pages/projects/projects').then((m) => m.ProjectsPage),
       },
+      // ----------------------------------------------------------------- module Offres (séparé du CV)
+      {
+        path: 'offres',
+        title: 'Offres — Job Tracker',
+        loadComponent: () => import('./offers/offers-page').then((m) => m.OffersPage),
+      },
+      {
+        path: 'offres/recherches',
+        title: 'Recherches d\'offres — Job Tracker',
+        loadComponent: () => import('./offers/searches-page').then((m) => m.SearchesPage),
+      },
+      {
+        // :id = identifiant de la recherche, ou « nouvelle »
+        path: 'offres/recherches/:id',
+        title: 'Recherche d\'offres — Job Tracker',
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./offers/search-page').then((m) => m.SearchPage),
+      },
       {
         // Documentation technique (environnement de build, déploiement, supervision) : utilisateurs connectés
         path: 'technique',
