@@ -25,6 +25,8 @@ public class JobOffer {
 
     /** Origine de l'offre. V1 : uniquement la recherche web par Claude. */
     public static final String SOURCE_CLAUDE_SEARCH = "CLAUDE_SEARCH";
+    /** Offre extraite d'un mail d'alerte (LinkedIn, Indeed...). */
+    public static final String SOURCE_MAIL_ALERT = "MAIL_ALERT";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -32,6 +34,9 @@ public class JobOffer {
 
     @Column(name = "search_id")
     private Long searchId;
+
+    @Column(name = "mail_message_id")
+    private Long mailMessageId;
 
     @Column(nullable = false, length = 30)
     private String source;
@@ -141,6 +146,14 @@ public class JobOffer {
 
     public void setSearchId(Long searchId) {
         this.searchId = searchId;
+    }
+
+    public Long getMailMessageId() {
+        return mailMessageId;
+    }
+
+    public void setMailMessageId(Long mailMessageId) {
+        this.mailMessageId = mailMessageId;
     }
 
     public String getSource() {

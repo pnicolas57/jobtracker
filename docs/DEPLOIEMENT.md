@@ -42,8 +42,10 @@ Test-NetConnection 192.168.1.178 -Port 3000
    (le lancement échoue : variables manquantes, c'est normal).
 3. **Run → Edit Configurations… → JobTrackerApplication → Environment variables** :
    ```
-   DB_PASSWORD=<mot de passe PostgreSQL>;APP_USERNAME=pierre;APP_PASSWORD=<mot de passe de l'appli>
+   DB_PASSWORD=<mot de passe PostgreSQL>;APP_USERNAME=pierre;APP_PASSWORD=<mot de passe de l'appli>;APP_ENCRYPTION_KEY=<clé de chiffrement>
    ```
+   `APP_ENCRYPTION_KEY` (16 caractères minimum, ex. `openssl rand -base64 32`) chiffre les mots de passe
+   des boîtes mail du module Offres. Sans elle, l'appli démarre mais refuse d'enregistrer une boîte.
 4. Relancer. La base ayant été vidée le 02/12, Flyway crée tout le schéma (V1 puis V2) :
    ```
    Migrating schema "public" to version "1 - cv schema"
@@ -101,7 +103,7 @@ En SSH sur le NAS (adapter le chemin du volume) :
 ```bash
 cd /volume1/docker/jobtracker/deploy
 cp .env.example .env
-nano .env          # renseigner APP_PASSWORD et DB_PASSWORD (Ctrl+O, Entrée, Ctrl+X)
+nano .env          # renseigner APP_PASSWORD, DB_PASSWORD et APP_ENCRYPTION_KEY (Ctrl+O, Entrée, Ctrl+X)
 chmod 600 .env
 ```
 
@@ -178,3 +180,6 @@ docker exec jobtracker-db pg_dump -U jobtracker -Fc jobtracker > ~/sauvegardes/j
 | `Validate failed: Migration checksum mismatch` | fichier V1 modifié | ne jamais modifier une migration appliquée : en créer une nouvelle (V3...) |
 | Freebox lente pendant une génération | VM saturée par Chromium | une génération à la fois (déjà le cas) ; à terme, variante « tout sur le NAS » |
 | Page blanche après mise à jour | cache du navigateur | Ctrl+F5 |
+| « Clé de chiffrement absente » (Mails d'alerte) | `APP_ENCRYPTION_KEY` non définie | l'ajouter (Komodo, `.env` ou IntelliJ) puis redémarrer |
+| « Mot de passe illisible » (Mails d'alerte) | `APP_ENCRYPTION_KEY` a changé | ressaisir le mot de passe de la boîte dans l'appli |
+| Gmail : « Identifiants refusés » | mot de passe du compte au lieu d'un mot de passe d'application | activer la validation en deux étapes, créer un mot de passe d'application, le saisir dans l'appli |

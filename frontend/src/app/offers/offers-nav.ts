@@ -15,6 +15,9 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
       <a mat-button routerLink="/offres/recherches" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
         <mat-icon>manage_search</mat-icon> Recherches
       </a>
+      <a mat-button routerLink="/offres/mails" routerLinkActive="active">
+        <mat-icon>mail_outline</mat-icon> Mails d'alerte
+      </a>
       <span class="toolbar-spacer"></span>
       <a mat-stroked-button routerLink="/offres/recherches/nouvelle">
         <mat-icon>add</mat-icon> Nouvelle recherche

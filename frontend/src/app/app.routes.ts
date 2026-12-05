@@ -49,6 +49,11 @@ export const routes: Routes = [
         loadComponent: () => import('./offers/searches-page').then((m) => m.SearchesPage),
       },
       {
+        path: 'offres/mails',
+        title: 'Mails d\'alerte — Job Tracker',
+        loadComponent: () => import('./offers/mails-page').then((m) => m.MailsPage),
+      },
+      {
         // :id = identifiant de la recherche, ou « nouvelle »
         path: 'offres/recherches/:id',
         title: 'Recherche d\'offres — Job Tracker',
