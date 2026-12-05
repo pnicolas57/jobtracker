@@ -1,6 +1,5 @@
 package fr.jobtracker.offers;
 
-import com.icegreen.greenmail.configuration.GreenMailConfiguration;
 import com.icegreen.greenmail.junit5.GreenMailExtension;
 import com.icegreen.greenmail.user.GreenMailUser;
 import com.icegreen.greenmail.util.ServerSetupTest;
@@ -22,7 +21,6 @@ class MailFetcherTest {
 
     @RegisterExtension
     static final GreenMailExtension GREEN_MAIL = new GreenMailExtension(ServerSetupTest.IMAP)
-            .withConfiguration(GreenMailConfiguration.aConfig().withUser("pierre@test.fr", "pierre", "secret"))
             .withPerMethodLifecycle(true);
 
     private final MailFetcher fetcher = new MailFetcher();
@@ -31,7 +29,8 @@ class MailFetcherTest {
 
     @BeforeEach
     void setUp() {
-        user = GREEN_MAIL.getUserManager().getUser("pierre@test.fr");
+        // Adresse, identifiant de connexion, mot de passe
+        user = GREEN_MAIL.setUser("pierre@test.fr", "pierre", "secret");
         account = new MailAccount("Test");
         account.setHost("127.0.0.1");
         account.setPort(GREEN_MAIL.getImap().getPort());
