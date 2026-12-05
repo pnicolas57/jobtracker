@@ -23,14 +23,14 @@ public final class OffersDtos {
     }
 
     public record OfferView(
-            long id, Long searchId, String source, String title, String company, String location,
+            long id, Long searchId, Long mailMessageId, String source, String title, String company, String location,
             String contractType, String remote, Integer salaryMin, Integer salaryMax, String salaryText,
             List<String> technologies, String experienceRequired, String summary, String url, String site,
             LocalDate publishedOn, Integer matchScore, String matchReason, boolean toVerify, String verifyNote,
             OfferStatus status, String priority, String notes, Instant createdAt, Instant updatedAt) {
 
         static OfferView of(JobOffer o) {
-            return new OfferView(o.getId(), o.getSearchId(), o.getSource(), o.getTitle(), o.getCompany(),
+            return new OfferView(o.getId(), o.getSearchId(), o.getMailMessageId(), o.getSource(), o.getTitle(), o.getCompany(),
                     o.getLocation(), o.getContractType(), o.getRemote(), o.getSalaryMin(), o.getSalaryMax(),
                     o.getSalaryText(), o.getTechnologies(), o.getExperienceRequired(), o.getSummary(), o.getUrl(),
                     o.getSite(), o.getPublishedOn(), o.getMatchScore() == null ? null : o.getMatchScore().intValue(),

@@ -131,7 +131,7 @@ public class OfferParser {
                 text(o.remote()), o.salaryMin(), o.salaryMax(), text(o.salaryText()),
                 SearchCriteria.clean(o.technologies()), text(o.experienceRequired()), text(o.summary()),
                 text(o.url()), text(o.site()), text(o.publishedOn()), o.matchScore(), text(o.matchReason()),
-                Boolean.TRUE.equals(o.toVerify()), text(o.verifyNote()));
+                Boolean.TRUE.equals(o.toVerify()), text(o.verifyNote()), o.mailRef());
     }
 
     private static String text(String value) {

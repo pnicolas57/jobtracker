@@ -61,6 +61,28 @@ public final class DedupKeys {
         return truncate("url:" + key);
     }
 
+    /**
+     * URL sans paramètres de suivi ni ancre (garde le schéma et les autres paramètres), pour raccourcir
+     * les liens des mails d'alerte. Une URL illisible est rendue telle quelle.
+     */
+    public static String withoutTracking(String url) {
+        String trimmed = url.trim();
+        try {
+            URI uri = new URI(trimmed);
+            if (uri.getHost() == null || uri.getScheme() == null) {
+                return trimmed;
+            }
+            String query = uri.getRawQuery() == null ? "" : Arrays.stream(uri.getRawQuery().split("&"))
+                    .filter(p -> !p.isEmpty() && !isTracking(p))
+                    .collect(Collectors.joining("&"));
+            String path = uri.getRawPath() == null ? "" : uri.getRawPath();
+            String port = uri.getPort() < 0 ? "" : ":" + uri.getPort();
+            return uri.getScheme() + "://" + uri.getHost() + port + path + (query.isEmpty() ? "" : "?" + query);
+        } catch (URISyntaxException e) {
+            return trimmed;
+        }
+    }
+
     public static String forCompanyTitleLocation(String company, String title, String location) {
         return truncate("eto:" + simplify(company) + "|" + simplify(title) + "|" + simplify(location));
     }

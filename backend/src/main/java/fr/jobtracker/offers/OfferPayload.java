@@ -13,6 +13,7 @@ import java.util.List;
  * @param site        site où l'offre a été trouvée (« BNP Paribas carrières », « HelloWork »...)
  * @param matchScore  pertinence par rapport au CV, 0 à 100
  * @param toVerify    true si une information est déduite ou si l'offre est peut-être fermée
+ * @param mailRef     identifiant du mail d'alerte d'où vient l'offre (extraction des mails)
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -34,5 +35,6 @@ public record OfferPayload(
         Integer matchScore,
         String matchReason,
         Boolean toVerify,
-        String verifyNote) {
+        String verifyNote,
+        Long mailRef) {
 }
