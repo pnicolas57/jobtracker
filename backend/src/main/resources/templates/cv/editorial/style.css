@@ -418,7 +418,7 @@ ul {
     font-size: calc(8.4pt * var(--k));
 }
 
-/* Barre latérale « papier » : photo noir et blanc encadrée */
+/* Barre latérale « papier » : photo couleur encadrée (le noir et blanc faisait faire-part, abandonné le 06/12/2026) */
 .sidebar {
     padding-top: calc(4mm * var(--k));
 }
@@ -431,10 +431,6 @@ ul {
     outline-offset: 0.8mm;
     box-shadow: none;
     margin-bottom: calc(4mm * var(--k));
-}
-
-.photo img {
-    filter: grayscale(1) contrast(1.08);
 }
 
 .skill-block h3 {
