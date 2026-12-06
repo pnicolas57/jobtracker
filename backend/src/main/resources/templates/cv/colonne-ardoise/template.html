@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<!--
+  Template "colonne-ardoise" : Une seule colonne, gris ardoise et cuivre : bandeau de compétences sombre, photo couleur cerclée de cuivre.
+  Groupe : sobres
+  Mise en page commune à toutes les variantes (reproduction de CV_Pierre_NICOLAS_2.pdf) ; seul style.css change.
+  Contrat : variable ${cv} (voir CvView.java). Ressources du dossier référencées par leur simple nom.
+  Une page A4 si possible, sinon deux : les blocs marqués data-fit ont une hauteur fixe ; le script en bas
+  de page réduit leur variable CSS --k (taille du texte) et, si besoin, crée une seconde feuille.
+-->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'CV ' + ${cv.fullName}">CV</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Commun à tous les templates : seconde page éventuelle (créée par le script de mise en page). */
+        .sheet + .sheet { grid-template-rows: 0 1fr; row-gap: 0; }
+        .sheet + .sheet > .sidebar,
+        .sheet + .sheet > .main { grid-row: 2; }
+        .sheet { break-after: page; }
+        .sheet:last-of-type { break-after: auto; }
+        .cv-cont { padding-top: calc(1.6mm * var(--k)); }
+        @media screen { .sheet + .sheet { margin-top: 8mm; } }
+    </style>
+</head>
+<body>
+<main class="sheet">
+
+    <header class="header" data-fit>
+        <div class="identity">
+            <h1 class="name" th:text="${cv.fullName}">Prénom NOM</h1>
+            <ul class="contact">
+                <li th:if="${cv.email}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>
+                    <span th:text="${cv.email}">email</span>
+                </li>
+                <li th:if="${cv.phone}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h3l1.5 4-2 1.3a11 11 0 0 0 6.1 6.1l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/></svg>
+                    <span th:text="${cv.phone}">téléphone</span>
+                </li>
+                <li th:if="${cv.availability}">
+                    <svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a6.5 6.5 0 0 0-6.5 6.5c0 4.9 6.5 12.5 6.5 12.5s6.5-7.6 6.5-12.5A6.5 6.5 0 0 0 12 2.5z"/><circle cx="12" cy="9" r="2.3"/></svg>
+                    <span th:text="${cv.availability}">disponibilité</span>
+                </li>
+            </ul>
+        </div>
+        <div class="pitch">
+            <h2 class="headline" th:text="${cv.headline}">TITRE</h2>
+            <p class="summary" th:utext="${cv.summaryHtml}">Accroche</p>
+        </div>
+    </header>
+
+    <aside class="sidebar" data-fit>
+        <div class="photo" th:if="${cv.photoDataUri}">
+            <img th:src="${cv.photoDataUri}" alt="Photo">
+        </div>
+
+        <section class="skill-block" th:each="category : ${cv.skillCategories}">
+            <h3 th:text="${category.name}">Catégorie</h3>
+            <ul>
+                <li th:each="skill : ${category.skills}" th:text="${skill}">Compétence</li>
+            </ul>
+        </section>
+
+        <section class="skill-block" th:if="${not #lists.isEmpty(cv.languages)}">
+            <h3>Langues</h3>
+            <ul>
+                <li th:each="language : ${cv.languages}" th:text="${language.label}">Langue (niveau)</li>
+            </ul>
+        </section>
+    </aside>
+
+    <section class="main" data-fit>
+        <h2 class="section-title">Expériences professionnelles</h2>
+
+        <article class="card" th:each="exp : ${cv.experiences}">
+            <div class="card-head">
+                <div class="dates">
+                    <span th:text="${exp.startLabel}">01/2020</span>
+                    <span th:text="${exp.endLabel}">12/2024</span>
+                </div>
+                <div class="titles">
+                    <h3 class="title" th:text="${exp.jobTitle} + ' - ' + ${exp.company}">POSTE - ENTREPRISE</h3>
+                    <p class="subtitle" th:text="${exp.subtitle}">Lieu - Équipe</p>
+                </div>
+            </div>
+            <ul class="items">
+                <li th:each="item : ${exp.itemsHtml}" th:utext="${item}">Réalisation</li>
+            </ul>
+        </article>
+
+        <h2 class="section-title" th:if="${not #lists.isEmpty(cv.educations)}">Formation &amp; certifications</h2>
+
+        <article class="card education" th:each="edu : ${cv.educations}">
+            <div class="card-head">
+                <div class="dates" th:text="${edu.dateLabel}">2005</div>
+                <div class="titles">
+                    <h3 class="title"
+                        th:text="${edu.institution != null} ? ${edu.title} + ' - ' + ${edu.institution} : ${edu.title}">DIPLÔME</h3>
+                    <p class="subtitle" th:if="${edu.description}" th:text="${edu.description}">Description</p>
+                </div>
+            </div>
+        </article>
+    </section>
+
+</main>
+
+<script>
+    /*
+     * Mise en page : une page A4 si possible, sinon deux.
+     * 1. Une page : dans chaque bloc data-fit, --k (taille du texte) descend de 1 à MIN_K_ONE_PAGE
+     *    tant que le contenu déborde (l'en-tête, lui, peut descendre jusqu'à MIN_K : il reste toujours en page 1).
+     * 2. Si un bloc déborde encore, une seconde feuille est créée (barre latérale + colonne principale,
+     *    sans en-tête) : les derniers éléments passent en page 2, une expérience à cheval est coupée
+     *    entre deux puces, puis --k descend (jusqu'à MIN_K) jusqu'à ce que la page 2 tienne.
+     * À la fin : window.cvPages = nombre de pages, window.cvReady = true (attendu par Gotenberg).
+     */
+    (function () {
+        var MIN_K_ONE_PAGE = 0.8; // en dessous, le texte devient trop petit : on passe sur deux pages
+        var MIN_K = 0.6;
+        var MIN_ITEMS_KEPT = 2;   // puces minimum laissées en bas de page 1 quand on coupe un bloc
+
+        function overflows(block) {
+            return block.scrollHeight > block.clientHeight + 1;
+        }
+
+        function setK(block, k) {
+            block.style.setProperty('--k', k);
+            block.setAttribute('data-k', k);
+        }
+
+        function fit(block, minK) {
+            var k = 1;
+            setK(block, k);
+            while (overflows(block) && k > minK) {
+                k = Math.round((k - 0.01) * 100) / 100;
+                setK(block, k);
+            }
+            return !overflows(block);
+        }
+
+        /* L'en-tête ne passe jamais en page 2 : il est réduit à part (jusqu'à MIN_K) et ne décide pas du nombre de pages. */
+        function isHeader(block) {
+            return block.classList.contains('header');
+        }
+
+        function fitsOnOnePage() {
+            var ok = true;
+            document.querySelectorAll('[data-fit]').forEach(function (block) {
+                if (isHeader(block)) {
+                    fit(block, MIN_K);
+                } else if (!fit(block, MIN_K_ONE_PAGE)) {
+                    ok = false;
+                }
+            });
+            return ok;
+        }
+
+        /* Filet de sécurité : une page 2 restée vide est supprimée, la page 1 est réajustée seule. */
+        function dropEmptySecondPage(sheet2, side1, main1, side2, main2) {
+            if (side2.children.length || main2.children.length) {
+                return;
+            }
+            sheet2.parentNode.removeChild(sheet2);
+            document.body.classList.remove('cv-two-pages');
+            fit(side1, MIN_K);
+            fit(main1, MIN_K);
+        }
+
+        /* Coupe le premier bloc de dst (expérience, catégorie) : ses premières puces remontent en bas de src. */
+        function splitFirst(src, dst) {
+            var block = dst.firstElementChild;
+            var list = block && block.querySelector('ul');
+            if (!list || list.children.length <= MIN_ITEMS_KEPT) {
+                return;
+            }
+            var cont = block.cloneNode(true);
+            var contList = cont.querySelector('ul');
+            contList.innerHTML = '';
+            Array.prototype.slice.call(cont.children).forEach(function (child) {
+                if (child !== contList) {
+                    cont.removeChild(child); // la suite n'a pas d'en-tête
+                }
+            });
+            cont.classList.add('cv-cont');
+
+            src.appendChild(block);
+            while (overflows(src) && list.children.length > MIN_ITEMS_KEPT) {
+                contList.insertBefore(list.lastElementChild, contList.firstChild);
+            }
+            if (overflows(src)) { // impossible de garder assez de puces : tout le bloc reste en page 2
+                while (contList.firstElementChild) {
+                    list.appendChild(contList.firstElementChild);
+                }
+                dst.insertBefore(block, dst.firstChild);
+                return;
+            }
+            if (contList.children.length) {
+                dst.insertBefore(cont, dst.firstChild);
+            }
+        }
+
+        /* Déplace la fin de src au début de dst tant que src déborde. */
+        function spill(src, dst) {
+            while (overflows(src) && src.lastElementChild && !src.lastElementChild.classList.contains('photo')) {
+                dst.insertBefore(src.lastElementChild, dst.firstChild);
+            }
+            if (dst.firstElementChild) {
+                splitFirst(src, dst);
+            }
+            var last = src.lastElementChild;
+            if (last && last.classList.contains('section-title')) { // pas de titre seul en bas de page
+                dst.insertBefore(last, dst.firstChild);
+            }
+        }
+
+        function layoutTwoPages() {
+            var sheet1 = document.querySelector('.sheet');
+            var side1 = sheet1.querySelector('.sidebar');
+            var main1 = sheet1.querySelector('.main');
+            var sideHtml = side1.innerHTML;
+            var mainHtml = main1.innerHTML;
+
+            var sheet2 = sheet1.cloneNode(false);
+            var side2 = side1.cloneNode(false);
+            var main2 = main1.cloneNode(false);
+            // même ordre que la page 1 (barre latérale puis colonne principale)
+            Array.prototype.slice.call(sheet1.children).forEach(function (child) {
+                if (child === side1) {
+                    sheet2.appendChild(side2);
+                } else if (child === main1) {
+                    sheet2.appendChild(main2);
+                }
+            });
+            sheet1.parentNode.insertBefore(sheet2, sheet1.nextSibling);
+            document.body.classList.add('cv-two-pages');
+
+            var k = 1;
+            for (;;) {
+                side1.innerHTML = sideHtml;
+                main1.innerHTML = mainHtml;
+                side2.innerHTML = '';
+                main2.innerHTML = '';
+                [side1, main1, side2, main2].forEach(function (block) {
+                    setK(block, k);
+                });
+                spill(main1, main2);
+                spill(side1, side2);
+                if ((!overflows(main2) && !overflows(side2)) || k <= MIN_K) {
+                    break;
+                }
+                k = Math.round((k - 0.02) * 100) / 100;
+            }
+            dropEmptySecondPage(sheet2, side1, main1, side2, main2);
+        }
+
+        function run() {
+            try {
+                if (!fitsOnOnePage()) {
+                    layoutTwoPages();
+                }
+            } finally {
+                window.cvPages = document.querySelectorAll('.sheet').length;
+                window.cvReady = true; // attendu par Gotenberg (waitForExpression)
+            }
+        }
+
+        window.addEventListener('load', function () {
+            var fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+            fontsReady.then(run, run);
+        });
+    })();
+</script>
+</body>
+</html>

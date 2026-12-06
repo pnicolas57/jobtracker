@@ -90,6 +90,9 @@ export class GuidePage implements OnInit, AfterViewInit, OnDestroy {
         { name: 'epure', colors: ['#ececec', '#6E0F12'], text: 'Style suisse, sobre et aéré.' },
         { name: 'prestige', colors: ['#2b2b2b', '#b08d57'], text: 'Ivoire, anthracite et filets or. Idéal banque et finance.' },
         { name: 'colonne', colors: ['#6E0F12', '#f3e6e8'], text: 'Une seule colonne, compétences en bandeau. Très lisible.' },
+        { name: 'colonne-ardoise', colors: ['#2F3E46', '#C9733A'], text: 'Une seule colonne, gris ardoise et cuivre, bandeau sombre.' },
+        { name: 'prestige-grenat', colors: ['#6E0F12', '#b08d57'], text: 'Le modèle prestige en grenat et or.' },
+        { name: 'prestige-marine', colors: ['#14213d', '#d8b77f'], text: 'Bleu marine et or, barre latérale marine. Banque et finance.' },
       ],
     },
     {
@@ -99,6 +102,9 @@ export class GuidePage implements OnInit, AfterViewInit, OnDestroy {
         { name: 'terminal', colors: ['#221a1e', '#8B1538'], text: 'Police de code, barre latérale façon IDE.' },
         { name: 'blueprint', colors: ['#1d3557', '#e8eef5'], text: 'Plan d\'architecte : papier quadrillé, cartouches.' },
         { name: 'frise', colors: ['#6E0F12', '#f7eef0'], text: 'Expériences sur une ligne de temps.' },
+        { name: 'cyanotype', colors: ['#123a68', '#f2a3b5'], text: 'Vrai tirage de plan : traits blancs sur papier bleu.' },
+        { name: 'calque', colors: ['#fbf9f6', '#8B1538'], text: 'Papier calque millimétré, encre grenat.' },
+        { name: 'colonne-frise', colors: ['#8B1538', '#f8f1f2'], text: 'Une seule colonne, parcours en ligne de temps.' },
       ],
     },
     {
@@ -106,9 +112,11 @@ export class GuidePage implements OnInit, AfterViewInit, OnDestroy {
       text: 'Plus audacieux, pour se démarquer.',
       templates: [
         { name: 'affiche', colors: ['#151113', '#A4162F'], text: 'Typographie XXL, compétences en étiquettes.' },
-        { name: 'editorial', colors: ['#efe7dd', '#6E0F12'], text: 'Esprit magazine, photo noir et blanc.' },
+        { name: 'editorial', colors: ['#efe7dd', '#6E0F12'], text: 'Esprit magazine, photo encadrée.' },
         { name: 'nuit', colors: ['#17131a', '#E9B8A6'], text: 'Mode sombre, idéal à l\'écran.' },
         { name: 'studio', colors: ['#8B1538', '#e2725b'], text: 'Esprit start-up : cartes arrondies, dégradés doux.' },
+        { name: 'gazette', colors: ['#f5f1e8', '#111111'], text: 'Une de journal : filets épais, rubriques en capitales.' },
+        { name: 'revue', colors: ['#6E0F12', '#e9b8a6'], text: 'Couverture de magazine : bandeau grenat pleine largeur.' },
       ],
     },
   ];
